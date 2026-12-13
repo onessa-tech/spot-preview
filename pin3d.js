@@ -1,4 +1,4 @@
-// A rounded pin machined from a single piece, with a red enamel face and polished sides.
+// Spot • rounded enamel rosette, cut through at the centre.
 function renderPin(canvas) {
   const gl=canvas.getContext('webgl',{alpha:true,antialias:false,preserveDrawingBuffer:true})
   if (!gl) return
@@ -19,16 +19,15 @@ function renderPin(canvas) {
     varying vec2 uv;
     uniform float yaw;
     mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+    float arm(vec2 p){
+      p.x-=clamp(p.x,-.54432,.54432);
+      return length(p)-.26568;
+    }
     float shape(vec3 p){
-      vec2 q=vec2(abs(p.x),.202-p.y);
-      // Rounded taper tangent to two circles.
-      float k=.556;
-      vec2 n=vec2(sqrt(1.-k*k),k);
-      float u=dot(q,vec2(-n.y,n.x));
-      float side=u<0.? length(q)-.605 :
-         (u>n.x*.98?length(q-vec2(0.,.98))-.060:dot(n,q)-.605);
-      vec2 d=vec2(max(side,.253-length(q)),abs(p.z)-.165)+.065;
-      return min(max(d.x,d.y),0.)+length(max(d,0.))-.065;
+      vec2 q=rot(-.261799)*p.xy;
+      float lobes=min(arm(q),min(arm(rot(1.047198)*q),arm(rot(-1.047198)*q)));
+      vec2 d=vec2(max(lobes,.19278-length(q)),abs(p.z)-.145)+.048;
+      return min(max(d.x,d.y),0.)+length(max(d,0.))-.048;
     }
     vec3 studio(vec3 r){
       float a=atan(r.x,r.z);
@@ -42,7 +41,7 @@ function renderPin(canvas) {
     }
     void main(){
       vec3 eye=vec3(uv*.962,1.35),dir=vec3(0.,0.,-1.);
-      eye.xy*=rot(.115);
+      eye.xy*=rot(.028);
       eye.yz*=rot(-.11);dir.yz*=rot(-.11);
       eye.xz*=rot(yaw);dir.xz*=rot(yaw);
       vec3 p=eye;
@@ -62,7 +61,7 @@ function renderPin(canvas) {
       red+=vec3(.23,.015,0.)*(.6+.4*n.y);
       red+=.052*light+vec3(.68)*pow(1.-v,3.)+vec3(.46)*smoothstep(.87,.99,dot(r,normalize(vec3(-.6,.65,.6))));
       vec3 silver=vec3(.035,.035,.052)+light*vec3(.73,.73,.75);
-      vec3 paint=mix(silver,red,smoothstep(.096,.11,abs(p.z)));
+      vec3 paint=mix(silver,red,smoothstep(.088,.103,abs(p.z)));
       gl_FragColor=vec4(paint,1.);
     }`)
   gl.linkProgram(program)
@@ -83,7 +82,7 @@ function renderPin(canvas) {
       turn+=(target-turn)*.09
       const t=reduced.matches?0:time/1000
       gl.clear(gl.COLOR_BUFFER_BIT)
-      gl.uniform1f(yaw,.35+.42*Math.sin(t*.8)+turn+6.283185*smoothTurn(t))
+      gl.uniform1f(yaw,.18+.32*Math.sin(t*.8)+turn+6.283185*smoothTurn(t))
       gl.drawArrays(gl.TRIANGLES,0,3)
       canvas.style.opacity=1
     }

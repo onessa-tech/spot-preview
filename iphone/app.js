@@ -27,7 +27,7 @@ layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',spark:'M12 1c1 8 3 1
 const I=(k,fill=false)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
 const btn=(a,t,c='pill',label='')=>`<button class="${c}" data-a="${e(a)}" ${label?`aria-label="${e(label)}"`:''}>${t}</button>`
 const round=(a,k,label)=>btn(a,I(k),'round',label)
-const logo='<div class="brand"><svg viewBox="0 0 84 100" fill="currentColor"><path fill-rule="evenodd" d="M42 3a36 36 0 0 1 31 54L47 94q-5 7-10 0L11 57A36 36 0 0 1 42 3zm0 20a16 16 0 1 0 0 32 16 16 0 1 0 0-32"/></svg>Spot</div>'
+const logo=`<div class="brand" role="img" aria-label="Spot">${spotBrand.symbol}${spotBrand.type}</div>`
 const mesh=[
 ['#0b1021','#e86b30','#3153a0','#641d23','#ffbe55'],['#260919','#f54725','#802048','#54142f','#ffae4f'],['#100f27','#5866c9','#233853','#522352','#ffa09b'],['#071923','#0b857f','#15263b','#774337','#fec27b'],['#170d19','#d84936','#140d24','#361054','#f79776'],['#17101d','#8853ae','#45274c','#942728','#f8ca83']]
 mesh[2]=['#100f27','#5377f1','#183955','#612855','#b8edff']

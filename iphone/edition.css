@@ -172,3 +172,16 @@ body{background:radial-gradient(ellipse at 18% 53%,#d1e2e4,transparent 58%),radi
 #phone .field input::placeholder,#phone .field textarea::placeholder{-webkit-text-fill-color:#757770}
 #phone .sheet .field textarea{white-space:pre-wrap}
 
+#phone .brand{gap:5px}
+#phone .brand .spotSymbol{width:29px;height:29px}
+#phone .brand .spotType{width:64px;height:auto;transform:translateY(1.5px)}
+.pitch .metal .spotSymbol{position:absolute;inset:8%;width:84%}
+.pitch .metal:has(canvas[style]) .spotSymbol{display:none}
+#phone .destinations button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:7px 0;width:20cqw;font-size:13px;border-radius:18px}
+#phone .destinations .cityStamp{width:23px;height:23px;flex:none}
+.destinations .active .milan{color:#e0441b}
+.destinations .active .puglia{color:#007b82}
+.destinations .active .tokyo{color:#b62d59}
+.destinations .active .london{color:#3254ac}
+@media(max-height:730px){.fan{margin:12px 0}.pitch{padding-block:3px}}
+

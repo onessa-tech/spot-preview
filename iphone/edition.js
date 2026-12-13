@@ -41,9 +41,9 @@ function postcard(index){
 function welcome(){
  return `<div class="scene welcome"><div class="scroll">
  <div class="bar">${logo}${btn('browse','Try the map','ghost')}</div>
- <div class="pitch"><div class="metal"><canvas width="192" height="192"></canvas></div>
+ <div class="pitch"><div class="metal">${spotBrand.symbol}<canvas width="192" height="192"></canvas></div>
  <h1>Send me your</h1><div id="postcard">${postcard(0)}</div>
- <div class="destinations">${cityScenes.map(([cityName],i)=>btn('sample:'+i,cityName,i?'':'active')).join('')}</div></div>
+ <div class="destinations">${cityScenes.map(([cityName],i)=>btn('sample:'+i,spotBrand.city(cityName)+cityName,i?'':'active')).join('')}</div></div>
  <form class="authBody" data-step="phone">
  <label>Mobile number<input id="mobile" type="tel" autocomplete="${services.sms?'tel':'off'}" value="${e(phone||(services.sms?'+39 ':'+1 202 555 0146'))}" placeholder="+39 333 123 4567"></label>
  ${btn('requestCode',(services.sms?'Send code':'Get demo code')+I('arrow'),'primary')}

@@ -33,6 +33,7 @@ const lists=read('lists',[])
 const notes=read('notes',{})
 function photo(i){
   if(i==null)return '<span class="photo blank"><img alt="" src="/spot-preview/pin.svg"></span>'
+  if(typeof i==='string')return `<span class="photo"><span style="background:url(/spot-preview/photos/${i}.jpg) center/cover"></span></span>`
   const file=i<16?'photos/film.jpg':i<32?'photos/photoset.jpg':'photos/friends.jpg'
   const n=i<32?4:2, index=i%16
   return `<span class="photo"><span style="background-image:url(/spot-preview/${file});background-size:${n*100}%;background-position:${(index%n)/(n-1)*100}% ${Math.floor(index/n)/(n-1)*100}%"></span></span>`
@@ -51,7 +52,7 @@ function toggle(id){
   toast(was?'Removed from saved':'Saved to your places')
 }
 function card(p,i){
-  return `<div class="tile" style="--i:${i%7}">
+  return `<div class="tile" data-pose="${i%7}">
     <a href="/spot-preview/place/?id=${p.id}">${photo(p.pic)}<span class="caption">${p.name}<small>${p.kind} · ${p.area}</small></span></a>${save(p)}
   </div>`
 }
@@ -73,7 +74,7 @@ function line(item,buttons,tip=false){
 }
 function nav(){
   $('header').innerHTML=`<div class="wrap bar">
-    <a class="logo" href="/spot-preview/"><img src="/spot-preview/pin.svg" alt="">Spot</a>
+    <a class="logo" href="/spot-preview/" aria-label="Spot home">${spotBrand.symbol}${spotBrand.type}</a>
     <nav>${[['explore','Explore'],['create','Make a list'],['app','The app'],['about','About'],['iphone','Try demo ↗']].map(([page,label])=>`<a href="/spot-preview/${page}/" ${route==='/'+page?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
     <a class="saved" href="/spot-preview/saved/">${bookmark} Saved <span id="count">${saved.size}</span></a>
     <button id="menu" aria-label="Menu" aria-expanded="false">${icon('M3 9h18M3 15h18')}</button>
@@ -84,7 +85,7 @@ function nav(){
   }
   $('footer').innerHTML=`<div class="wrap">
     <div class="links"><span>© Spot 2026</span><a href="/spot-preview/explore/">Explore</a><a href="/spot-preview/create/">Make a list</a><a href="/spot-preview/app/">The app</a><a href="/spot-preview/about/">About</a><a href="/spot-preview/privacy/">Privacy</a><a href="/spot-preview/iphone/">Try demo</a></div>
-    <a href="/spot-preview/" class="signature" aria-label="Spot home">${pin(600)}<span>Spot</span></a></div>`
+    <a href="/spot-preview/" class="signature" aria-label="Spot home">${pin(600)}${spotBrand.type}</a></div>`
 }
 function waitlist(){
   return `<section id="join"><div><h2>Try Spot.</h2><p>Explore the iPhone demo in your browser.</p>${cta('/iphone/','Open demo')}</div></section>`
@@ -95,9 +96,9 @@ function home(){
     <h1><span>Send me your </span><span class="roller"><span>Milan.</span></span></h1>
     <p>Save the places you love. Share a personal list<br> with the friend who always asks.</p>
     <div class="actions">${cta('/create','Make a list')}<a class="soft" id="sample" href="/spot-preview/share/?example=milan">See Giulia’s list</a></div>
-    <div class="shelf"><div class="reel"></div></div>
+    <div class="shelf" role="region" aria-label="Places" aria-roledescription="carousel"><div class="reel"></div></div>
     <div class="controls" aria-label="Sample lists">
-      ${cities.map(c=>`<button data-city="${c}">${stories[c][0]}</button>`).join('')}
+      ${cities.map(c=>`<button data-city="${c}">${spotBrand.city(c)}${stories[c][0]}</button>`).join('')}
       <button id="play"></button>
     </div>
   </section>
@@ -111,7 +112,7 @@ function home(){
   </section>
   ${showcase(false)}
   <section class="wrap reveal examples"><div class="row"><h2>Who would you ask?</h2><button class="action" id="ask">Ask a friend ${arrow}</button></div>
-  <div class="grid">${cities.map((city,i)=>`<a class="collection" href="/spot-preview/share/?example=${city}">${photo([4,16,9,26][i])}<h3>${stories[city][3]}</h3><small>By ${stories[city][2]} · 7 places</small></a>`).join('')}</div>
+  <div class="grid">${cities.map((city,i)=>`<a class="collection" href="/spot-preview/share/?example=${city}">${photo([4,16,9,26][i])}<h3>${spotBrand.city(city)}${stories[city][3]}</h3><small>By ${stories[city][2]} · 7 places</small></a>`).join('')}</div>
   </section>${waitlist()}`
   const demo={title:'One night in Milan',items:['basso','madonnina','section']}
   $('#picks').innerHTML=[...demo.items,'orsonero'].map(id=>line(id,`<button aria-label="Include ${byID(id).name}" aria-pressed="${demo.items.includes(id)}" data-pick="${id}">${tick}</button>`)).join('')
@@ -160,8 +161,69 @@ function askFriend(){
 }
 function rotate(){
   const shelf=$('.shelf'),reel=$('.reel'),roller=$('.roller'),play=$('#play'),hero=$('.intro')
-  let index=0,paused=reduce.matches,inside=false,visible=true,start=performance.now(),elapsed=0
-  const interval=6500
+  // Keep a single interactive copy of every card. Only move a node across
+  // the seam once it is fully outside the viewport.
+  let index=0,paused=reduce.matches,inside=false,visible=true,start=0,elapsed=0
+  let pitch=0,offset=0,origin=0,locked=false,drag=null,moved=false,hold=0
+  const interval=15000
+  const positions=new Map()
+  // A single tab stop pair (open + save) lets Tab leave the endless reel.
+  function tabStop(tile){
+    for(const node of reel.children){
+      for(const control of node.children)control.tabIndex=node===tile?0:-1
+    }
+  }
+  function move(delta=0){
+    if(!pitch)return
+    const old=reel.firstElementChild
+    offset+=delta
+    while(offset>=pitch){
+      reel.append(reel.firstElementChild)
+      offset-=pitch
+    }
+    while(offset<0){
+      reel.prepend(reel.lastElementChild)
+      offset+=pitch
+    }
+    if(old!==reel.firstElementChild&&!reel.contains(document.activeElement))tabStop(reel.children[Math.floor((reel.children.length-1)/2)])
+    reel.style.transform=`translate3d(${origin-offset}px,0,0)`
+  }
+  function measure(){
+    const frac=pitch?offset/pitch:0
+    const width=parseFloat(getComputedStyle(reel.firstElementChild).width)
+    pitch=width+parseFloat(getComputedStyle(reel).columnGap)
+    const lead=Math.floor((reel.children.length-1)/2)
+    origin=(shelf.clientWidth-width)/2-lead*pitch
+    offset=frac*pitch
+    move()
+  }
+  function loadCards(city,animate){
+    if(reel.firstElementChild){
+      positions.set(reel.dataset.city,{first:reel.querySelector('[data-save]').dataset.save,frac:offset/pitch})
+    }
+    reel.dataset.city=city
+    const featured=example(city).items.map(byID)
+    const extra=places.filter(p=>p.city===city&&!featured.includes(p))
+    // Keep the feature photo centred when switching destinations.
+    const items=[...extra.slice(0,Math.floor(extra.length/2)),...featured,...extra.slice(Math.floor(extra.length/2))]
+    if(animate&&!reduce.matches){
+      shelf.querySelector('.outgoing')?.remove()
+      const old=reel.cloneNode(true)
+      old.inert=true
+      old.classList.add('outgoing')
+      shelf.prepend(old)
+      old.animate([{opacity:1},{opacity:0}],{duration:420}).onfinish=()=>old.remove()
+      reel.animate([{opacity:0},{opacity:1}],{duration:460})
+    }
+    shelf.setAttribute('aria-label',stories[city][0]+' places. Use left and right arrows to browse.')
+    reel.innerHTML=items.map((p,i)=>card(p,i)).join('')
+    tabStop(reel.children[Math.floor((items.length-1)/2)])
+    const previous=positions.get(city)
+    offset=0
+    measure()
+    if(previous)move((items.findIndex(p=>p.id===previous.first)+previous.frac)*pitch)
+  }
+
   function select(num,animate=true){
     index=num
     const city=cities[index],[,phrase,author]=stories[city]
@@ -185,34 +247,89 @@ function rotate(){
     sample.href='/spot-preview/share/?example='+city
     hero.dataset.view=city
     all('[data-city]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.city===city))
-    reel.innerHTML=example(city).items.map((id,i)=>card(byID(id),i)).join('')
-    centre()
+    loadCards(city,animate)
     elapsed=0
   }
-  function centre(){shelf.scrollLeft=(shelf.scrollWidth-shelf.clientWidth)/2}
   function pause(value){
     paused=value
     play.innerHTML=paused?icon('M7 4v16l13-8Z'):icon('M9 6v12M15 6v12')
-    play.setAttribute('aria-label',paused?'Play destinations':'Pause destinations')
+    play.setAttribute('aria-label',paused?'Play carousel':'Pause carousel')
     hero.classList.toggle('paused',paused)
   }
-  play.onclick=()=>pause(!paused)
+  play.onclick=()=>{
+    if(paused){locked=false;hero.classList.remove('locked')}
+    pause(!paused)
+  }
   reduce.addEventListener('change',()=>pause(reduce.matches))
-  all('[data-city]').forEach((b,i)=>b.onclick=()=>{pause(true);if(i!==index)select(i)})
+  all('[data-city]').forEach((b,i)=>b.onclick=()=>{
+    locked=i!==index||!locked
+    hero.classList.toggle('locked',locked)
+    if(i!==index)select(i)
+    elapsed=0
+  })
   for(const el of [shelf,$('#sample')]){
     el.onpointerenter=e=>{if(e.pointerType==='mouse')inside=true}
     el.onpointerleave=()=>inside=false
-    el.ontouchstart=()=>pause(true)
   }
-  window.addEventListener('resize',centre)
+  shelf.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return
+    drag={x:e.clientX,id:e.pointerId}
+    moved=false
+  }
+  shelf.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return
+    const delta=drag.x-e.clientX
+    if(!moved&&Math.abs(delta)<6)return
+    if(!moved){
+      if(shelf.contains(document.activeElement))document.activeElement.blur()
+      shelf.setPointerCapture(e.pointerId)
+    }
+    moved=true
+    drag.x=e.clientX
+    move(delta)
+  }
+  shelf.onpointerup=shelf.onpointercancel=()=>{
+    drag=null
+    hold=performance.now()+2400
+  }
+  shelf.addEventListener('click',e=>{
+    if(moved&&e.detail){e.preventDefault();e.stopPropagation()}
+    moved=false
+  },true)
+  shelf.ondragstart=()=>false
+  shelf.addEventListener('wheel',e=>{
+    if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return
+    e.preventDefault()
+    move(e.deltaX)
+    hold=performance.now()+1600
+  },{passive:false})
+  shelf.addEventListener('focusin',e=>{
+    if(!e.target.matches(':focus-visible'))return
+    const tile=e.target.closest('.tile')
+    tabStop(tile)
+    const bounds=tile.getBoundingClientRect()
+    if(bounds.left<0||bounds.right>shelf.clientWidth)move(bounds.left+bounds.width/2-shelf.clientWidth/2)
+  })
+  shelf.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+    e.preventDefault()
+    const tile=e.target.closest('.tile')
+    const target=e.key==='ArrowRight'?(tile.nextElementSibling||reel.firstElementChild):(tile.previousElementSibling||reel.lastElementChild)
+    target.querySelector(e.target.matches('button')?'button':'a').focus({preventScroll:true})
+  }
+  new ResizeObserver(measure).observe(shelf)
   new IntersectionObserver(([entry])=>visible=entry.isIntersecting).observe(hero)
   function step(now){
-    if(visible&&!paused&&!inside&&!document.hidden&&!modal.open&&!shelf.contains(document.activeElement)&&document.activeElement!==$('#sample')){
-      elapsed+=Math.min(now-start,150)
-      if(elapsed>interval)select((index+1)%cities.length)
+    if(visible&&!paused&&!inside&&!drag&&now>hold&&!document.hidden&&!modal.open&&!shelf.matches(':has(:focus-visible)')&&!$('#sample').matches(':focus-visible')){
+      const dt=Math.min(now-start,60)
+      move(dt*pitch/7400)
+      if(!locked){
+        elapsed+=dt
+        if(elapsed>interval)select((index+1)%cities.length)
+        play.style.setProperty('--progress',elapsed/interval*360+'deg')
+      }
     }
     start=now
-    play.style.setProperty('--progress',elapsed/interval*360+'deg')
     requestAnimationFrame(step)
   }
   select(0,false);pause(paused);requestAnimationFrame(step)

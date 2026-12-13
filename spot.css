@@ -361,5 +361,12 @@ dialog[open]{animation:appear .35s var(--curve)}
   .shelf{padding:42px 0 32px}
 }
 
+.metal[data-destination] .cityStamp{position:absolute;inset:12%;width:76%;height:76%;color:var(--city,#f64920)}
+.metal.rendered .cityStamp{display:none}
+.metal.rendered canvas{opacity:1}
+.metal[data-destination]:after{background:#452a2054;height:5%;left:25%;width:50%;bottom:-3%}
+.intro .metal:before{display:none}
+.intro .metal{width:clamp(82px,7vw,114px);margin-bottom:13px}
+@media(max-height:760px){.intro .metal{width:72px;margin-bottom:7px}}
 
 #join .action{margin:auto;background:white;color:#181917}.device,.art{isolation:isolate;position:relative}.device:before,.art:before,#join:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.28;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}

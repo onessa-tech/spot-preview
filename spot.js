@@ -92,7 +92,7 @@ function waitlist(){
 }
 function home(){
   main.innerHTML=`<section class="intro">
-    ${pin(200)}
+    ${pin(288)}
     <h1><span>Send me your </span><span class="roller"><span>Milan.</span></span></h1>
     <p>Save the places you love. Share a personal list<br> with the friend who always asks.</p>
     <div class="actions">${cta('/create','Make a list')}<a class="soft" id="sample" href="/spot-preview/share/?example=milan">See Giulia’s list</a></div>
@@ -167,6 +167,7 @@ function rotate(){
   let pitch=0,offset=0,origin=0,locked=false,drag=null,moved=false,hold=0
   const interval=15000
   const positions=new Map()
+  const miniature=souvenirs.mount(hero.querySelector('.metal canvas'))
   // A single tab stop pair (open + save) lets Tab leave the endless reel.
   function tabStop(tile){
     for(const node of reel.children){
@@ -199,9 +200,9 @@ function rotate(){
   }
   function loadCards(city,animate){
     if(reel.firstElementChild){
-      positions.set(reel.dataset.city,{first:reel.querySelector('[data-save]').dataset.save,frac:offset/pitch})
+      positions.set(reel.dataset.reelCity,{first:reel.querySelector('[data-save]').dataset.save,frac:offset/pitch})
     }
-    reel.dataset.city=city
+    reel.dataset.reelCity=city
     const featured=example(city).items.map(byID)
     const extra=places.filter(p=>p.city===city&&!featured.includes(p))
     // Keep the feature photo centred when switching destinations.
@@ -246,6 +247,7 @@ function rotate(){
     sample.textContent='See '+author+'’s list'
     sample.href='/spot-preview/share/?example='+city
     hero.dataset.view=city
+    miniature.show(city)
     all('[data-city]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.city===city))
     loadCards(city,animate)
     elapsed=0

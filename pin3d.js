@@ -99,4 +99,4 @@ function renderPin(canvas) {
   reduced.addEventListener('change',()=>{cancelAnimationFrame(frame);last=-100;frame=requestAnimationFrame(paint)})
 }
 function smoothTurn(t){const u=Math.max(0,Math.min(1,((t%14)-10)/2.6));return u*u*(3-2*u)}
-document.querySelectorAll(".metal canvas").forEach(renderPin)
+document.querySelectorAll(".signature .metal canvas").forEach(renderPin)

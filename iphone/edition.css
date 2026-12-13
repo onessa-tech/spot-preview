@@ -53,7 +53,7 @@ body{background:radial-gradient(ellipse at 18% 53%,#d1e2e4,transparent 58%),radi
 #phone .welcome .bar{flex:none;padding-bottom:0}
 #phone .welcome .ghost{font-size:14px}
 .pitch{text-align:center;padding:11px 0 16px}
-.pitch .metal{display:block;width:clamp(42px,8dvh,75px);margin:0 auto 10px;position:relative;animation:hoverPin 5s ease-in-out infinite}
+.pitch .metal{display:block;width:clamp(56px,9.6dvh,93px);margin:0 auto 10px;position:relative;animation:hoverPin 5s ease-in-out infinite}
 .metal canvas{width:100%;aspect-ratio:1;display:block}
 .pitch .metal:after{content:'';position:absolute;bottom:-1%;left:30%;width:40%;height:6%;border-radius:50%;filter:blur(3px);background:#71382774}
 @keyframes hoverPin{50%{translate:0 -4px}}
@@ -133,7 +133,7 @@ body{background:radial-gradient(ellipse at 18% 53%,#d1e2e4,transparent 58%),radi
 #phone .stats small{color:var(--muted)}
 #phone .avatar.big{height:88px;width:88px}
 #phone #notice{background:#151613;color:white}
-@media(max-height:730px){.pitch .metal{display:none}.fan{height:21dvh;margin:17px 0 19px}.pitch{padding:6px 0 9px}.destinations button{padding-inline:10px}}
+@media(max-height:730px){.pitch .metal{width:53px;margin-bottom:4px}.fan{height:21dvh;margin:17px 0 19px}.pitch{padding:6px 0 9px}.destinations button{padding-inline:10px}}
 @media(max-height:640px){#phone .ribbon{display:none}#phone .mapWrap:has(.ribbon:not(:empty)) :is(.setup,.mapCtrl){bottom:calc(78px + var(--map-bottom))}}
 @media(max-width:360px){#phone{--side:16px}.destinations button{padding-inline:9px}#phone .edHead h1{font-size:31px}}
 
@@ -175,8 +175,7 @@ body{background:radial-gradient(ellipse at 18% 53%,#d1e2e4,transparent 58%),radi
 #phone .brand{gap:5px}
 #phone .brand .spotSymbol{width:29px;height:29px}
 #phone .brand .spotType{width:64px;height:auto;transform:translateY(1.5px)}
-.pitch .metal .spotSymbol{position:absolute;inset:8%;width:84%}
-.pitch .metal:has(canvas[style]) .spotSymbol{display:none}
+
 #phone .destinations button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:7px 0;width:20cqw;font-size:13px;border-radius:18px}
 #phone .destinations .cityStamp{width:23px;height:23px;flex:none}
 .destinations .active .milan{color:#e0441b}
@@ -185,3 +184,8 @@ body{background:radial-gradient(ellipse at 18% 53%,#d1e2e4,transparent 58%),radi
 .destinations .active .london{color:#3254ac}
 @media(max-height:730px){.fan{margin:12px 0}.pitch{padding-block:3px}}
 
+.metal[data-destination] .cityStamp{position:absolute;inset:12%;width:76%;height:76%;color:var(--city,#f64920)}
+.metal.rendered .cityStamp{display:none}
+.metal.rendered canvas{opacity:1}
+.metal[data-destination]:after{background:#452a2054;height:5%;left:25%;width:50%;bottom:-3%}
+@media(max-height:695px){.fan{height:18dvh}.pitch{padding-block:0}}

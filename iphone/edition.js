@@ -41,7 +41,7 @@ function postcard(index){
 function welcome(){
  return `<div class="scene welcome"><div class="scroll">
  <div class="bar">${logo}${btn('browse','Try the map','ghost')}</div>
- <div class="pitch"><div class="metal">${spotBrand.symbol}<canvas width="192" height="192"></canvas></div>
+ <div class="pitch"><div class="metal"><canvas width="288" height="288" aria-hidden="true"></canvas></div>
  <h1>Send me your</h1><div id="postcard">${postcard(0)}</div>
  <div class="destinations">${cityScenes.map(([cityName],i)=>btn('sample:'+i,spotBrand.city(cityName)+cityName,i?'':'active')).join('')}</div></div>
  <form class="authBody" data-step="phone">
@@ -51,19 +51,22 @@ function welcome(){
  <small>${services.sms?'We’ll send you a one-time code by text.':'Demo only · Use the sample number above.'}</small>
  </form></div></div>`
 }
-let reelTimer,releasePin
+let reelTimer,miniature
 function present(index,manual){
  if(manual)clearInterval(reelTimer)
  if(!$('#postcard'))return
+ miniature?.show(cityScenes[index][0].toLowerCase())
  $('#postcard').innerHTML=postcard(index)
  $$('.destinations button').forEach((el,i)=>{el.classList.toggle('active',i===index);el.setAttribute('aria-pressed',i===index)})
 }
 function setupEdition(k){
  clearInterval(reelTimer)
- if(releasePin){releasePin();releasePin=null}
+ miniature?.destroy()
+ miniature=null
  $('#phone').dataset.screen=k
  if($('.welcome')){
-  releasePin=renderPin($('.metal canvas'))
+  miniature=souvenirs.mount($('.pitch .metal canvas'))
+  miniature.show('milan')
   let i=0
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
    reelTimer=setInterval(()=>{if(!document.hidden&&!$('#mobile').matches(':focus'))present(++i%4)},5400)

@@ -368,5 +368,11 @@ dialog[open]{animation:appear .35s var(--curve)}
 .intro .metal:before{display:none}
 .intro .metal{width:clamp(82px,7vw,114px);margin-bottom:13px}
 @media(max-height:760px){.intro .metal{width:72px;margin-bottom:7px}}
+.logo .duoType{width:2.86em;height:auto;color:#ff511b}
+.signature .duoType{width:96%;height:auto;color:white}
+@keyframes duoTurn{0%{transform:rotate(0deg)}42%,100%{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .duoType .turn{transform-origin:50px 50px;animation:duoTurn 2s cubic-bezier(.52,0,.18,1) infinite}
+}
 
 #join .action{margin:auto;background:white;color:#181917}.device,.art{isolation:isolate;position:relative}.device:before,.art:before,#join:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.28;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}

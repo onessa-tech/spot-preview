@@ -1,21 +1,6 @@
-// The same six rounded arms and open centre are used by the enamel shader.
 const spotBrand=(()=>{
-  const point=(angle,x,y)=>{
-    const a=angle*Math.PI/180
-    return [50+x*Math.cos(a)-y*Math.sin(a),50+x*Math.sin(a)+y*Math.cos(a)].map(v=>v.toFixed(3)).join(' ')
-  }
-  const arms=Array.from({length:6},(_,i)=>{
-    const a=15+60*i
-    return (i?'L':'M')+point(a,28.406,-16.4)+' A16.4 16.4 0 1 1 '+point(a,28.406,16.4)
-  }).join(' ')
-  const symbol=`<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="spotSymbol" viewBox="0 0 100 100"><path fill="#fa4b21" fill-rule="evenodd" d="${arms}Z M38.1 50a11.9 11.9 0 1 0 23.8 0a11.9 11.9 0 1 0-23.8 0Z"/></svg>`
-  // Custom lettering with matched p and o bowls, and a short curved terminal on the t.
-  const type=`<svg xmlns="http://www.w3.org/2000/svg" class="spotType" viewBox="0 0 218 96" fill="currentColor" aria-hidden="true">
-    <path d="M50 34H34C33.5 29 30 27 25 27C20 27 17 29 17 32C17 41 51 33 51 55C51 67 40 74 25 74C11 74 1 68 0 54H16C17 59 20 61 26 61C31 61 35 59 35 56C35 47 1 55 1 33C1 22 11 15 25.5 15C40 15 49 22 50 34Z"/>
-    <path fill-rule="evenodd" d="M54 16H71V22C75 17 81 15 88 15C103 15 114 28 114 44.5S103 74 88 74C81 74 75 72 71 67V94H54ZM70 44.5a13.5 14 0 1 0 27 0a13.5 14 0 1 0-27 0Z"/>
-    <path fill-rule="evenodd" d="M116 44.5a30.5 29.5 0 1 0 61 0a30.5 29.5 0 1 0-61 0ZM133 44.5a13.5 14 0 1 0 27 0a13.5 14 0 1 0-27 0Z"/>
-    <path d="M184 1H201V16H216V30H201V50Q201 59 210 59H217V73H206Q184 73 184 52V30H175V16H184Z"/>
-  </svg>`
+  const symbol=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="duoSymbol" aria-hidden="true"><g transform="rotate(-11 50 50)"><path fill="currentColor" d="M6 48C6 23 22 6 46 6C64 6 73 14 71 24C68 36 50 30 39 40C28 50 35 70 21 71C11 72 6 62 6 48Z" fill-rule="evenodd" /><g transform="rotate(180 50 50)"><path fill="currentColor" d="M6 48C6 23 22 6 46 6C64 6 73 14 71 24C68 36 50 30 39 40C28 50 35 70 21 71C11 72 6 62 6 48Z" fill-rule="evenodd" /></g></g></svg>`
+  const type=`<svg class="duoType" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 68" ><path fill="currentColor" d="M42 8C50 15 45 24 38 25C35 26 33 25 33 27C33 30 48 30 48 45C48 58 37 64 24 64C9 64 1 59 1 50C1 44 6 41 12 41C16 41 17 39 14 38C7 36 2 32 2 23C2 4 28 -3 42 8Z M51 51C50 42 50 27 52 19C55 5 64 2 78 2C94 2 103 11 103 24C103 40 95 43 84 46C75 49 80 64 65 64C56 64 52 60 51 51ZM72.5 23C72.5 33 80.5 33 80.5 23C80.5 14 72.5 14 72.5 23Z"/><g transform="translate(105 1) scale(0.65)"><g class="turn" transform="rotate(0 50 50)"><g transform="rotate(-11 50 50)"><path fill="currentColor" d="M6 48C6 23 22 6 46 6C64 6 73 14 71 24C68 36 50 30 39 40C28 50 35 70 21 71C11 72 6 62 6 48Z" fill-rule="evenodd" /><g transform="rotate(180 50 50)"><path fill="currentColor" d="M6 48C6 23 22 6 46 6C64 6 73 14 71 24C68 36 50 30 39 40C28 50 35 70 21 71C11 72 6 62 6 48Z" fill-rule="evenodd" /></g></g></g></g><g transform="translate(14 0) scale(1)"><path fill="currentColor" d="M156 15C156 5 167 2 184 2C203 2 214 4 214 15C214 29 200 23 200 33L200 47C200 58 195 64 185 64C174 64 169 59 169 47V33C169 24 156 29 156 15Z" fill-rule="evenodd" /></g></svg>`
   const drawings={
     milan:'M2 21H22 M3 21V10L6.5 13V6L10 10L12 3L14 10L17.5 6V13L21 10V21 M6.5 16V18 M17.5 16V18 M10 21V17Q10 15 12 14Q14 15 14 17V21',
     puglia:'M2 15Q4.5 13 7 15T12 15T17 15T22 15 M2 20Q4.5 18 7 20T12 20T17 20T22 20 M7 11A5 5 0 0 1 17 11 M12 1V3 M5 4L6.5 5.5 M19 4L17.5 5.5 M2 10H4 M20 10H22',

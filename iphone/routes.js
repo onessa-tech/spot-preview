@@ -52,39 +52,105 @@ function routeStop(g,id){
 function quickKinds(){
  return '<div class="rail quick">'+[['','All'],...Object.entries(kinds).filter(([k])=>k!=='pin')].map(([k,name])=>btn('listKind:'+k,(k?badge(k):'')+name,'pill '+(k===mapKind?'on':''))).join('')+'</div>'
 }
-let candidates=[],chosenPlaces=[]
-async function startPicks(){
- chosenPlaces=[]
- const local=all().filter(p=>p.city===city&&!s.external?.[p.id]&&!s.saved.includes(p.id)&&tasteScore(p)>0)
- candidates=local.sort((a,b)=>tasteScore(b)-tasteScore(a)).slice(0,7)
- go('starter')
- if(candidates.length>=3)return
- const active=page,center=L.latLng(cities[city])
- const extra=await Promise.all(s.interests.slice(0,5).map(k=>nearbyPOI(center,topics.find(t=>t[1]===k&&(!t[3]||k==='vinyl')))))
- if(active!==page)return
- for(const p of extra.flat().sort((a,b)=>tasteScore(b)-tasteScore(a))){
-  if(candidates.length>=7)break
-  if(![...candidates,...all().filter(x=>x.city===city)].some(x=>normalize(x.name)===normalize(p.name)))candidates.push({...p,city})
+let candidates=[],chosenPlaces=[],loadingPlaces=false
+async function startPicks(town=city,centre=L.latLng(cities[town])){
+ const keys=creating?pick:tasteKeys(),wanted=[...new Set(keys.map(k=>catalog[k][1]))]
+ const pool=all().filter(p=>llOK(p.lat,p.lng)&&centre.distanceTo(p)<12000&&!s.saved.includes(p.id)&&!s.imported?.[p.id])
+ city=town
+ const score=p=>tasteScore(p,keys)*3-Math.min(5,centre.distanceTo(p)/1200)
+ function rank(places){
+  const ranked=places.sort((a,b)=>score(b)-score(a)),unique=new Map()
+  for(const p of ranked)if(wanted.includes(p.kind)&&!unique.has(p.kind))unique.set(p.kind,p)
+  return [...new Set([...unique.values(),...ranked])].slice(0,8)
  }
- $('#pickRows').innerHTML=firstRows()||'<p>No more matches here. Try another interest or explore the map.</p>'
+ candidates=rank(pool)
+ loadingPlaces=candidates.filter(p=>wanted.includes(p.kind)).length<3
+ chosenPlaces=loadingPlaces?[]:candidates.slice(0,3).map((_,i)=>i)
+ go('starter',null,creating||page?.[0]==='starter')
+ const active=page
+ map.setView(centre,spotToken?15:14,{animate:false})
+ if(!loadingPlaces)return
+ const categories=[...new Set([...wanted,'coffee','eat','culture','nature'])]
+ const queries=categories.map(k=>nearbyPOI(centre,topics.find(t=>t[1]===k&&(!t[3]||k==='vinyl'))))
+ const live=await Promise.race([Promise.all(queries),new Promise(resolve=>setTimeout(()=>resolve([]),5200))])
+ if(active!==page)return
+ for(const p of live.flat()){
+  if(!p.name||!llOK(p.lat,p.lng)||s.saved.some(i=>normalize(place(i).name)===normalize(p.name)&&place(i).city===town))continue
+  if(!pool.some(x=>normalize(x.name)===normalize(p.name)))pool.push({...p,city:town})
+ }
+ candidates=rank(pool)
+ chosenPlaces=candidates.slice(0,3).map((_,i)=>i)
+ loadingPlaces=false
+ redraw()
+}
+function starterLocation(){
+ const line=$('#areaMessage')
+ if(!navigator.geolocation||!window.isSecureContext){
+  line.textContent='Choose your city. Device location needs a secure connection.'
+  return chooseCity()
+ }
+ line.innerHTML=busyLabel('Looking for nearby places…')
+ const active=page
+ navigator.geolocation.getCurrentPosition(({coords:c})=>{
+  if(page!==active)return
+  const centre=L.latLng(+c.latitude.toFixed(2),+c.longitude.toFixed(2))
+  const town=Object.keys(cities).find(k=>centre.distanceTo(cities[k])<12000)||'Nearby'
+  if(town==='Nearby')cities.Nearby=[centre.lat,centre.lng]
+  startPicks(town,centre)
+ },()=>{
+  if(page!==active)return
+  $('#areaMessage').textContent='Location unavailable. Choose a city instead.'
+  chooseCity()
+ },{timeout:8000,maximumAge:300000})
 }
 function firstRows(){
- return candidates.map((p,i)=>btn('firstPin:'+i,`${printPhoto(photoKey(p),"firstPhoto")}<span class="grow"><b>${e(p.name)}</b><small>${kinds[p.kind]} · ${p.id==null?'OpenStreetMap':e(who(p.author))}</small></span>${I(chosenPlaces.includes(i)?'check':'plus')}`,'item firstPin')).join('')
+ if(loadingPlaces)return '<p class="loading">'+busyLabel('Finding places in '+city+'…')+'</p>'
+ return candidates.map((p,i)=>`<button data-a="firstPin:${i}" aria-pressed="${chosenPlaces.includes(i)}" class="item firstPin">
+ ${thumb(p)}<span class="grow"><b>${e(p.name)}</b><small>${kinds[p.kind]} · ${p.id==null||s.external?.[p.id]?'OpenStreetMap':e(who(p.author))}</small></span>${I(chosenPlaces.includes(i)?'check':'plus')}</button>`).join('')||'<p class="loading">No nearby matches yet. Try another city or explore the map.</p>'
 }
-function starterPage(){
- return `<div class="scene starter">${art(0)}<div class="scroll">${header('Your first picks',btn('startMap','Skip','ghost'))}<h1>Where would<br>you go first?</h1><p>Save a few places in ${e(city)}. Only you can see your picks.</p><div id="pickRows">${firstRows()||'Looking for places…'}</div></div><div class="tasteFoot">${btn('startMap','Open map','primary')}</div></div>`
+function starterCard(){
+ return `<div class="entryCard tasteCard starterCard">
+ ${creating?entryHeader(4):header('More places')}
+ <h1>${creating?'Your first spots':'Places for you'}</h1>
+ <div class="spread area">${btn('startCity',I('pin')+e(city)+I('down'),'pill')}${btn('nearMe',I('go')+' Near me','ghost')}</div>
+ <p id="areaMessage">Choose a city or use your location once. Selected spots go to Want to try.</p>
+ <div class="scroll" id="pickRows">${firstRows()}</div>
+ <div class="tasteFoot"><button class="primary" data-a="startMap" ${loadingPlaces?'disabled':''}>${startLabel()}</button></div></div>`
+}
+function startLabel(){
+ const open=pendingPicks?'keep picks':document.body.classList.contains('web')?'open My Spots':'open map'
+ const n=chosenPlaces.length
+ return loadingPlaces?'Finding places…':n?'Save '+n+' & '+open:open[0].toUpperCase()+open.slice(1)
 }
 function toggleFirst(i,el){
  const has=chosenPlaces.includes(i)
  chosenPlaces=has?chosenPlaces.filter(j=>j!==i):[...chosenPlaces,i]
  el.lastElementChild.outerHTML=I(has?'plus':'check')
  el.setAttribute('aria-pressed',!has)
- $('.starter .tasteFoot button').textContent=chosenPlaces.length?'Save '+count(chosenPlaces.length)+' & open map':'Open map'
- $('.starter .bar .ghost').hidden=!!chosenPlaces.length
+ $('[data-a=startMap]').textContent=startLabel()
 }
 function buildMap(){
+ if(loadingPlaces)return
+ if(creating){
+  if(!portrait||!profileName||(!verified&&!s.onboarded))return requireProfile()
+  if(pick.length<3)return go('taste',null,true)
+  s.tastes=[...pick];s.interests=[...new Set(pick.map(k=>catalog[k][1]))]
+  s.name=profileName;s.portrait=portrait
+  if(!s.onboarded)s.bio=''
+ }
  const ids=chosenPlaces.map(i=>record(candidates[i]))
- s.saved=[...new Set([...ids,...s.saved])];persist()
+ ids.forEach(id=>metadata(id).status='want')
+ s.saved=[...new Set([...ids,...s.saved])]
+ s.first=false;s.onboarded=true
+ const offer=!s.importOffered
+ s.importOffered=true
+ if(city==='Nearby')(s.towns??={}).Nearby=cities.Nearby
+ switchCity(city)
+ if(!persist())return
+ phone=demo='';creating=verified=false;stack=[]
+ if(pendingPicks)return finishPicks()
+ if(document.body.classList.contains('web'))return openLibrary()
  showMap()
- if(ids.length)map.fitBounds(ids.map(i=>place(i)),{maxZoom:16,paddingTopLeft:[32,155],paddingBottomRight:[32,190],animate:false})
+ if(ids.length)map.fitBounds(ids.map(i=>place(i)),{maxZoom:16,paddingTopLeft:[32,155],paddingBottomRight:[32,245],animate:false})
+ if(offer)offerImport()
 }

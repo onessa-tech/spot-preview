@@ -74,7 +74,7 @@ function line(item,buttons,tip=false){
 }
 function nav(){
   $('header').innerHTML=`<div class="wrap bar">
-    <a class="logo" href="/spot-preview/" aria-label="Spot home">${spotBrand.symbol}${spotBrand.type}</a>
+    <a class="logo" href="/spot-preview/" aria-label="Spot home">${spotBrand.type}</a>
     <nav>${[['explore','Explore'],['create','Make a list'],['app','The app'],['about','About'],['iphone','Try demo ↗']].map(([page,label])=>`<a href="/spot-preview/${page}/" ${route==='/'+page?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
     <a class="saved" href="/spot-preview/saved/">${bookmark} Saved <span id="count">${saved.size}</span></a>
     <button id="menu" aria-label="Menu" aria-expanded="false">${icon('M3 9h18M3 15h18')}</button>
@@ -85,7 +85,7 @@ function nav(){
   }
   $('footer').innerHTML=`<div class="wrap">
     <div class="links"><span>© Spot 2026</span><a href="/spot-preview/explore/">Explore</a><a href="/spot-preview/create/">Make a list</a><a href="/spot-preview/app/">The app</a><a href="/spot-preview/about/">About</a><a href="/spot-preview/privacy/">Privacy</a><a href="/spot-preview/iphone/">Try demo</a></div>
-    <a href="/spot-preview/" class="signature" aria-label="Spot home">${pin(600)}${spotBrand.type}</a></div>`
+    <a href="/spot-preview/" class="signature" aria-label="Spot home">${spotBrand.type}</a></div>`
 }
 function waitlist(){
   return `<section id="join"><div><h2>Try Spot.</h2><p>Explore the iPhone demo in your browser.</p>${cta('/iphone/','Open demo')}</div></section>`
@@ -338,8 +338,8 @@ function rotate(){
 }
 const screens=[
   ['day','Map','See what’s close','Open the map and see which places you saved around the corner.'],
-  ['library','Lists','Keep a shortlist','Group the places you’d pick for a Sunday, a date or a weekend away.'],
-  ['trip','Trips','Plan a day out','Turn your saves into a plan, one day at a time.'],
+  ['library','My Spots','Keep a shortlist','Group your places by city or type. Pick a few to send with a personal tip for each one.'],
+  ['spotlight','Spotlight','See their best picks','Find the Tokyo coffee shops a friend swears by. Filter their picks by city or type, then tap Spotlight for their favourites.'],
   ['explore','Explore','Ask a friend','Ask for a few favourites and send back your own shortlist.']
 ]
 function showcase(full){

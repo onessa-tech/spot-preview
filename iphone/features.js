@@ -1,6 +1,6 @@
 
 // World map and local-first place discovery
-const presets={Rome:[41.899,12.477],Lisbon:[38.712,-9.141],London:[51.514,-.125],Paris:[48.861,2.351],Berlin:[52.52,13.405],Barcelona:[41.386,2.17],'New York':[40.727,-73.997],Amsterdam:[52.373,4.895],Seoul:[37.56,126.98],Sydney:[-33.868,151.21],'São Paulo':[-23.55,-46.635],'Cape Town':[-33.924,18.424]}
+const presets={Vienna:[48.208,16.373],Munich:[48.137,11.575],Venice:[45.437,12.335],'San Francisco':[37.775,-122.42],Toronto:[43.65,-79.385],Rome:[41.899,12.477],Lisbon:[38.712,-9.141],London:[51.514,-.125],Paris:[48.861,2.351],Berlin:[52.52,13.405],Barcelona:[41.386,2.17],'New York':[40.727,-73.997],Amsterdam:[52.373,4.895],Seoul:[37.56,126.98],Sydney:[-33.868,151.21],'São Paulo':[-23.55,-46.635],'Cape Town':[-33.924,18.424]}
 Object.assign(cities,presets,s.towns||{})
 const llOK=(y,x)=>Number.isFinite(y)&&Number.isFinite(x)&&Math.abs(y)<85.05&&Math.abs(x)<=180
 function registerTown(t,y,x){
@@ -28,7 +28,7 @@ function labelCity(){
 let resumeAsk=null
 function fly(t){
  if(!Object.hasOwn(cities,t))return
- if(page?.[0]==='taste'){city=t;closeSheet();redraw(true);return}
+ if(page?.[0]==='starter'){closeSheet();return startPicks(t)}
  showOnly=null;switchCity(t);showMap()
  if(resumeAsk!==null){const q=resumeAsk;resumeAsk=null;ask(q,!!q)}
 }
@@ -56,7 +56,7 @@ async function cityLookup(){
  const q=$('#citySearch').value.trim(),target=$('#cityOptions'),token=++activeQuery
  if(!q)return
  const known=Object.keys(cities).find(t=>normalize(t)===normalize(q));if(known)return fly(known)
- target.innerHTML='<p class="topspace">Searching the world…</p>'
+ target.innerHTML=busyLabel('Searching the world…')
  try{
   const a=await photon({q})
   if(token!==activeQuery)return
@@ -69,15 +69,17 @@ function jumpTown(i){
  let t=p.name
  if(cities[t]&&L.latLng(cities[t]).distanceTo([y,x])>40000)t+=", "+(p.state||p.country)
  t=registerTown(t,y,x);if(!t)return
- fly(t);map?.setView([y,x],14)
+ fly(t);if(page[0]!=='starter')map?.setView([y,x],14)
 }
 function locateUser(){
  resumeAsk=null
  if(!navigator.geolocation)return toast('Location unavailable. Choose a city instead.')
- toast('Finding your position…')
+ clearTimeout(flashTimer)
+ $('#notice').innerHTML=busyLabel('Finding your position…')
  navigator.geolocation.getCurrentPosition(({coords:c})=>{
   const t=registerTown('My area',+c.latitude.toFixed(3),+c.longitude.toFixed(3))
-  if(!t)return
+  if(!t)return toast('Choose a city instead.')
+  $('#notice').textContent=''
   cities[t]=[+c.latitude.toFixed(3),+c.longitude.toFixed(3)];s.towns??={};s.towns[t]=cities[t];fly(t)
   L.circleMarker(cities[t],{radius:8,color:'white',fillColor:'#3974ef',fillOpacity:1,weight:3}).addTo(map)
  },()=>toast('Location unavailable. Choose a city instead.'),{timeout:8000})
@@ -102,12 +104,12 @@ function ask(term='',run=false){
  <p class="mini">Matches your interests, saved tips and nearby categories. Live searches send a search term and approximate map centre to OpenStreetMap services.</p></div></div>`)
  $('#askForm').onsubmit=ev=>{ev.preventDefault();findPlaces($('#askText').value)}
  if(run)findPlaces(term)
- $('#askText').oninput=()=>{activeQuery++}
+ $('#askText').oninput=()=>{activeQuery++;$('#askAnswers .duoBusy')?.remove()}
 }
 let previousPick
 function pickOne(){
  activeQuery++
- const center=map.getCenter(),near=all().filter(p=>center.distanceTo([p.lat,p.lng])<14000)
+ const center=map.getCenter(),near=all().filter(p=>llOK(p.lat,p.lng)&&center.distanceTo([p.lat,p.lng])<14000)
  let shortlist=near.filter(p=>s.interests.includes(p.kind))
  if(!shortlist.length&&s.interests.length)return findPlaces(kinds[s.interests[Math.floor(Math.random()*s.interests.length)]],true)
  if(!near.length)return findPlaces('Coffee nearby',true)
@@ -134,7 +136,7 @@ async function findPlaces(term,single=false){
  askTerm=term;$('#askText').value=term;$('#askText').blur()
  const target=$('#askAnswers'),token=++activeQuery
  const topic=topics.find(t=>t[0].test(q)),c=map.getCenter()
- const local=all().filter(p=>c.distanceTo([p.lat,p.lng])<15000&&(topic?topic[3]?topic[3].test(normalize(p.name+' '+p.tip)):p.kind===topic[1]:match(p,q)))
+ const local=all().filter(p=>llOK(p.lat,p.lng)&&c.distanceTo([p.lat,p.lng])<15000&&(topic?topic[3]?topic[3].test(normalize(p.name+' '+p.tip)):p.kind===topic[1]:match(p,q)))
  const dist=p=>c.distanceTo([p.lat,p.lng])
  function results(rows,loading=false,error=false){
   if(token!==activeQuery||!target.isConnected)return
@@ -144,7 +146,7 @@ async function findPlaces(term,single=false){
    target.innerHTML='<p class="mini">Nearby · '+e(kinds[p.kind])+' · OpenStreetMap</p>'+btn('result:0',thumb(p)+'<div class="grow">'+e(p.name)+'</div>'+I('pin'),'item')+btn('result:0','See on map','primary')+btn('pickOne','Another pick','pill')
    return
   }
-  target.innerHTML=(rows.length?btn('resultsMap','Show '+count(matchesFound.length)+' on map','white'):'')+matchesFound.map((p,i)=>btn('result:'+i,thumb(p)+`<div class="grow"><h3>${e(p.name)}</h3><small>${(dist(p)/1000).toFixed(1)} km · ${s.imported?.[p.id]?'Google Maps':p.id==null||s.external?.[p.id]?'OpenStreetMap':e(who(p.author))}</small></div>`+I('pin'),'item')).join('')+`<p class="mini">${loading?'Checking nearby places…':error?'Live search unavailable. Showing local matches only.':rows.length?'Distances from map centre · OpenStreetMap contributors':'No matches here. Move the map or try another search.'}</p>`
+  target.innerHTML=(rows.length?btn('resultsMap','Show '+count(matchesFound.length)+' on map','white'):'')+matchesFound.map((p,i)=>btn('result:'+i,thumb(p)+`<div class="grow"><h3>${e(p.name)}</h3><small>${(dist(p)/1000).toFixed(1)} km · ${s.imported?.[p.id]?'Google Maps':p.id==null||s.external?.[p.id]?'OpenStreetMap':e(who(p.author))}</small></div>`+I('pin'),'item')).join('')+`<p class="mini">${loading?busyLabel('Checking nearby places…'):error?'Live search unavailable. Showing local matches only.':rows.length?'Distances from map centre · OpenStreetMap contributors':'No matches here. Move the map or try another search.'}</p>`
  }
  results(local,true)
  try{
@@ -299,7 +301,7 @@ function choosePhotos(id){
 }
 function exportList(id){
  const g=guide(id),ids=g.price>0?g.ids.slice(0,1):g.ids
- const doc=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(g.title)}</title><style>body{background:#121220;color:#fff;max-width:560px;margin:0 auto;padding:24px;font:17px/1.5 Helvetica,Arial}header{background:radial-gradient(at 95% 0%,${mesh[g.art][1]},${mesh[g.art][0]} 74%);border-radius:24px;padding:24px}h1,h2{letter-spacing:-.045em;line-height:1.04}article{padding:10px 12px 26px;border-bottom:1px solid #fff3}a{color:#ffd799}p{white-space:pre-wrap;overflow-wrap:anywhere}</style><header>Spot · ${e(who(g.author))}<h1>${e(g.title)}</h1><p>${e(g.desc)}</p>${g.price>0?'Preview · First place only':count(ids.length)}</header>${ids.map(i=>{const p=place(i);return `<article><h2>${g.trip?dateLabel(g.trip.days[i])+' · ':''}${e(p.name)}</h2>${e(p.city)} · ${kinds[p.kind]}<p>${e(g.tips?.[i]||(g.author===0?'':p.tip))}</p><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}">Open map ↗</a></article>`}).join('')}`
+ const doc=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(g.title)}</title><style>body{background:#121220;color:#fff;max-width:560px;margin:0 auto;padding:24px;font:17px/1.5 Helvetica,Arial}header{background:radial-gradient(at 95% 0%,${mesh[g.art][1]},${mesh[g.art][0]} 74%);border-radius:24px;padding:24px}h1,h2{letter-spacing:-.045em;line-height:1.04}article{padding:10px 12px 26px;border-bottom:1px solid #fff3}a{color:#ffd799}p{white-space:pre-wrap;overflow-wrap:anywhere}</style><header>Spot · ${e(who(g.author))}<h1>${e(g.title)}</h1><p>${e(g.desc)}</p>${g.price>0?'Preview · First place only':count(ids.length)}</header>${ids.map(i=>{const p=place(i);return `<article><h2>${g.trip?dateLabel(g.trip.days[i])+' · ':''}${e(p.name)}</h2>${e(p.city)} · ${kinds[p.kind]}<p>${e(g.tips?.[i]||(g.author===0?'':p.tip))}</p><a href="${e(directions(p))}">Open map ↗</a></article>`}).join('')}`
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([doc],{type:'text/html'}));a.download='Spot - '+g.title+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 
@@ -311,6 +313,8 @@ function exploreArea(host){
  let timer,epoch=0
  function queue(){
   clearTimeout(timer);const version=++epoch
+  const badge=host.getContainer().parentElement?.querySelector('.mapTop .city')
+  badge?.classList.remove('searching')
   live.clearLayers();host.suggestions=[]
   if(host.getZoom()<13||showOnly!==null||guideMap!==null||!['All','For you'].includes(filter)||!$('nav')?.offsetWidth)return
   const plotted=mapSpots(),projected=plotted.map(p=>host.latLngToContainerPoint(p))
@@ -318,7 +322,9 @@ function exploreArea(host){
   timer=setTimeout(async()=>{
    const center=host.getCenter()
    const kindsWanted=mapKind==='pin'?[]:mapKind?[mapKind]:filter==='For you'?s.interests:[...new Set([...s.interests,'culture','coffee','drink','nature','eat','shop','view'])]
+   badge?.classList.add('searching')
    const groups=await Promise.all(kindsWanted.map(k=>nearbyPOI(center,topics.find(t=>t[1]===k&&(!t[3]||k==='vinyl')),true)))
+    .finally(()=>{if(version===epoch)badge?.classList.remove('searching')})
    if(host!==map||version!==epoch||!$('nav')?.offsetWidth)return
    const size=host.getSize()
    for(let i=0;i<240&&host.suggestions.length<10;i++)for(const group of groups){
@@ -330,7 +336,7 @@ function exploreArea(host){
     projected.push(point)
     p.city=viewName()==='Map area'?`Area ${center.lat.toFixed(2)}, ${center.lng.toFixed(2)}`:city
     host.suggestions.push(p)
-    const icon=L.divIcon({className:'marker',iconSize:[40,40],iconAnchor:[20,40],html:`<span class="pin nearby">${badge(p.kind)}</span>`})
+    const icon=L.divIcon({className:'marker',iconSize:[40,40],iconAnchor:[20,40],html:`<span class="pin nearby">${badge(p.kind,p.name)}</span>`})
     const marker=L.marker(p,{icon,title:p.name}).addTo(live).on('click',()=>select(record(p),true))
     marker.getElement().dataset.name=p.name;marker.getElement().setAttribute('aria-label',p.name)
    }

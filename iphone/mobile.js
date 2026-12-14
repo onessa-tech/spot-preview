@@ -35,33 +35,110 @@ function photoCover(key){
 function coverPicker(){
  return `<span>Cover photo</span><div class="rail covers">${['auto','tokyo','florence','milan',...Object.keys(catalog),'rome','paris','lisbon','london','berlin'].map(k=>`<button data-a="coverPhoto:${k}" aria-label="${e(catalog[k]?.[0]||k)}" aria-pressed="${(draft.image||'auto')===k}">${k==='auto'?'Auto':printPhoto(k)}</button>`).join('')}</div>`
 }
+let creating=false
+function entryHeader(step){
+ if(!creating)return `<div class="spread">${round('back','back','Back')}<small>Edit interests</small></div>`
+ const left=step===0?logo:step===2&&s.onboarded?'<span></span>':round('authBack','back','Previous step')
+ return `<div class="entryHead">${left}<div class="steps" aria-label="Step ${step+1} of 5">${Array.from({length:5},(_,i)=>'<i class="'+(i<=step?'done':'')+'"></i>').join('')}</div><small>${step+1} / 5</small></div>`
+}
+function previousEntry(){
+ if(page[0]==='starter')return go('taste',null,true)
+ if(page[0]==='taste')return go('auth',2,true)
+ if(page[1]===2)profileName=$('#displayName').value.trim()
+ return go('auth',page[1]-1,true)
+}
 function onboarding(step){
- if(step===0)return welcome()
- const stage=['phone','code','name','photo'][step]
+ const stage=['phone','code','profile'][step]
  const action=(id,label)=>btn(id,label+I('arrow'),'primary')
  const body=[
- `<h1>What’s your<br>number?</h1><p>${services.sms?'We’ll send a one-time code by text.':'Try Spot with a sample number. This preview simulates the text message.'}</p><label>Mobile number<input id="mobile" type="tel" autocomplete="${services.sms?'tel':'off'}" value="${e(phone||(services.sms?'+39 ':'+1 202 555 0146'))}" placeholder="+39 333 123 4567"></label>${action('requestCode',services.sms?'Send code':'Get demo code')}`,
- `<h1>Enter your<br>code.</h1><p>${services.sms?'Check your messages at':'Demo message for'} ${e(phone)}</p>${services.sms?'':`<button class="demoMessage" data-a="fillCode"><span>Spot · Messages<small>Tap to fill the code</small></span><strong>${demo}</strong></button>`}<label>Verification code<input id="verify" type="text" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="000000"></label>${action('verify','Verify')}${btn('requestCode','Resend code','ghost')}`,
- `<h1>What should<br>we call you?</h1><p>This is the name friends will see on lists you share.</p><label>Your name<input id="displayName" autocomplete="name" maxlength="32" placeholder="First name or nickname" value="${e(profileName)}"></label>${action('nameNext','Continue')}`,
- `<h1>Hi, ${e(profileName.split(' ')[0])}.</h1><p>Add a photo so friends can recognise your recommendations.</p>${portraitButton()}${action('profileNext',portrait?'Use this photo':'Continue with initials')}`
+ welcome(),
+ `<h1>Enter your code</h1><p>${services.sms?'Check your messages at':'Demo message for'} ${e(phone)}</p>
+ ${services.sms?'':`<button type="button" class="demoMessage" data-a="fillCode"><span>Spot · Messages<small>Tap to fill the code</small></span><strong>${demo}</strong></button>`}
+ <input aria-label="Verification code" id="verify" type="text" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="000000">${action('verify','Verify')}${btn('requestCode','Resend code','ghost')}`,
+ `<h1>Your profile</h1><p>Add your name and photo. You can edit both later.</p>${portraitButton()}<input aria-label="Your name" id="displayName" autocomplete="name" maxlength="32" placeholder="First name or nickname" value="${e(profileName)}">${action('profileNext',portrait?'Continue':'Add profile photo')}`
  ][step]
- return `<div class="scene auth">${art([0,2,3,6][step])}<div class="scroll"><div class="bar">${step?round('authBack','back','Previous step'):logo}<span>${step+1} / 5</span></div><form class="authBody" data-step="${stage}">${body}<div class="mini" id="authError" role="status"></div></form></div></div>`
+ return `<div class="scroll"><div class="entryCard">${entryHeader(step)}<form class="authBody" data-step="${stage}">${body}<div class="mini" id="authError" role="status"></div></form></div></div>`
+}
+// One persistent map while the card changes. Attribution stays outside the veil.
+function renderEntry(k,id,y){
+ let panel=$('#entry')
+ if(!panel){
+  view.innerHTML=mapHTML()+'<section id="entry" class="scene" aria-label="Set up Spot"></section>'
+  panel=$('#entry')
+  $('.mapWrap').classList.add('lockedMap')
+  setupMap()
+  map.on('moveend',updateRibbon)
+  lockEntryMap(true)
+ }
+ if(k==='taste'&&city!==panel.dataset.city)map.setView(cities[city],spotToken?15:14,{animate:false})
+ panel.dataset.city=city
+ panel.className='scene entry '+(k==='auth'?'auth':'interestPage')
+ panel.innerHTML=k==='auth'?onboarding(id):k==='starter'?starterCard():tasteCard()
+ setupEdition(k)
+ panel.querySelectorAll('.authBody button:not(.primary)').forEach(b=>b.type='button')
+ const scroll=panel.querySelector('.scroll')
+ scroll.scrollTop=y
+ if(!y){
+  const title=panel.querySelector('h1')
+  title.tabIndex=-1;title.focus({preventScroll:true})
+ }
+}
+function lockEntryMap(locked){
+ $('.mapWrap').classList.toggle('lockedMap',locked)
+ for(const node of $$('.mapTop,.mapCtrl,.setup,.ribbon,.mapWrap nav,#map .leaflet-map-pane'))node.inert=locked
+ for(const key of ['dragging','touchZoom','doubleClickZoom','scrollWheelZoom','keyboard','boxZoom']){
+  if(locked)map[key].disable();else map[key].enable()
+ }
 }
 function portraitButton(){
- return btn('portrait',`<div class="portrait">${portrait?`<img alt="" src="${portrait}">`:e((profileName||s.name).trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase())}<i>${I('plus')}</i></div>${portrait?'Change photo':'Choose photo'}`,'photoButton')
+ const face=portrait?`<img alt="Profile photo" src="${e(portrait)}">`:I('user')
+ const pick=btn('portrait',`<div class="portrait">${face}<i>${I(portrait?'edit':'plus')}</i></div>${portrait?'Change photo':''}`,'photoButton',portrait?'Change photo':'Choose a profile photo')
+ const controls=`<details class="crop"><summary>Adjust crop</summary>${[['zoom','Zoom',1,3,1],['x','Horizontal',0,1,.5],['y','Vertical',0,1,.5]].map(([key,title,min,max,value])=>`<label>${title}<input type="range" min="${min}" max="${max}" step=".01" value="${value}" data-crop="${key}"></label>`).join('')}</details>`
+ return '<div class="portraitEdit">'+pick+(portrait?controls:'')+'</div>'
 }
+// The editor owns a temporary image. Commit only the square crop, never the source file.
+function cropPortrait(img,box){
+ const range=k=>Number(box?.querySelector('[data-crop='+k+']')?.value??(k==='zoom'?1:.5))
+ const side=Math.min(img.naturalWidth,img.naturalHeight)/range('zoom')
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=320
+ canvas.getContext('2d').drawImage(img,(img.naturalWidth-side)*range('x'),(img.naturalHeight-side)*range('y'),side,side,0,0,320,320)
+ return canvas.toDataURL('image/jpeg',.84)
+}
+document.addEventListener('input',ev=>{
+ if(!ev.target.matches('[data-crop]'))return
+ const box=ev.target.closest('.portraitEdit'),pic=box.querySelector('img')
+ if(!box.source&&pic.naturalWidth)box.source=pic.cloneNode()
+ const source=box.source
+ if(!source)return
+ function paint(){
+  if(!box.isConnected)return
+  portrait=cropPortrait(source,box)
+  pic.src=portrait
+ }
+ if(source.naturalWidth)paint();else source.onload=paint
+})
 function choosePortrait(){
+ const target=$('.portraitEdit')
  const input=document.createElement('input');input.type='file';input.accept='image/*'
  input.onchange=async()=>{
   if(!input.files.length)return
+  const url=URL.createObjectURL(input.files[0])
   try{
-   const img=new Image(),url=URL.createObjectURL(input.files[0]);img.src=url
-   await img.decode();URL.revokeObjectURL(url)
-   const canvas=document.createElement('canvas'),size=Math.min(img.width,img.height)
-   canvas.width=canvas.height=320;canvas.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,320,320)
-   portrait=canvas.toDataURL('image/jpeg',.84)
-   const target=$('.photoButton');if(target)target.outerHTML=portraitButton()
+   const img=new Image();img.src=url
+   await img.decode()
+   if(!target?.isConnected)return
+   portrait=cropPortrait(img)
+   const wrapper=document.createElement('template')
+   wrapper.innerHTML=portraitButton()
+   const replacement=wrapper.content.firstElementChild
+   replacement.querySelector('button').type='button'
+   replacement.source=img
+   target.replaceWith(replacement)
+   const next=$('[data-a="profileNext"]')
+   if(next)next.innerHTML='Continue'+I('arrow')
   }catch{toast('Try a JPEG or PNG photo')}
+  finally{URL.revokeObjectURL(url)}
  }
  input.click()
 }
@@ -69,6 +146,8 @@ document.addEventListener('submit',ev=>{if(ev.target.matches('.authBody')){ev.pr
 async function verifyAction(a,el){
  const error=$('#authError')
  error.textContent='';el.disabled=true
+ const label=el.innerHTML
+ if(services.sms)el.innerHTML=busyLabel(a==='requestCode'?'Sending code…':'Checking code…')
  try{
   if(a==='requestCode'){
    if($('#mobile'))phone=$('#mobile').value.replace(/[\s()-]/g,'')
@@ -82,24 +161,27 @@ async function verifyAction(a,el){
    if(!code||!(services.sms?(await callService('check',{phone,code})).ok:code===demo))throw Error('That code didn’t match. Try again.')
    verified=true;if(error.isConnected)go('auth',2,true)
   }
- }catch(err){error.textContent=err.message}finally{el.disabled=false}
+ }catch(err){error.textContent=err.message}finally{el.disabled=false;if(services.sms)el.innerHTML=label}
 }
 function startProfile(){
- if(!verified)return go('auth',0,true)
- s.name=profileName;s.portrait=portrait;s.bio='';s.onboarded=true
- phone=demo='';verified=false;persist();pick=[...(s.tastes||[])];go('taste',null,true)
+ profileName=$('#displayName').value.trim()
+ if(!portrait)return choosePortrait()
+ if(!profileName){$('#authError').textContent='Enter your name to continue.';$('#displayName').focus();return}
+ if(!verified&&!s.onboarded)return go('auth',0,true)
+ if(!pick.length)pick=[...tasteKeys()]
+ go('taste',null,true)
 }
 function tasteKeys(){return s.tastes||Object.entries(catalog).filter(([,v])=>s.interests.includes(v[1])).map(([k])=>k)}
-const signals={listening:/vinyl|listening|jazz|records/,roast:/roast|torrefaz/,gallery:/modern|contemporary|gallery|galleri|art/,wine:/wine|enoteca|vino/,bakery:/bakery|croissant|bread|forno/,jazz:/jazz|live music/,vintage:/vintage|second hand/,records:/vinyl|record|vinili|dischi/,bar:/cocktail|bar|sbagliato/,eat:/trattoria|osteria|pasta/,book:/book|libreri/,pizza:/pizza/,architecture:/architect|design/,dance:/club|dance/,ceramic:/ceramic|design/,ramen:/ramen/,market:/market|mercato/,garden:/garden|giardino/,rooftop:/rooftop|terrace/,nature:/lake|park/,beach:/beach/,view:/view|sunset/,lounge:/aperitiv|bar/,coffee:/coffee|espresso|caffe/}
-function tasteScore(p){
+const signals={listening:/vinyl|listening|jazz|records/,roast:/roast|torrefaz/,gallery:/modern|contemporary|gallery|galleri|art/,wine:/wine|enoteca|vino|cantine|de vin/,bakery:/bakery|croissant|bread|forno/,jazz:/jazz|live music/,vintage:/vintage|second hand/,records:/vinyl|record|vinili|dischi/,bar:/cocktail|bar|sbagliato/,eat:/trattoria|osteria|pasta/,book:/book|libreri/,pizza:/pizza/,architecture:/architect|design/,dance:/club|dance/,ceramic:/ceramic|design/,ramen:/ramen/,market:/market|mercato/,garden:/garden|giardino/,rooftop:/rooftop|terrace/,nature:/lake|park/,beach:/beach/,view:/view|sunset/,lounge:/aperitiv|bar/,coffee:/coffee|espresso|caffe/}
+function tasteScore(p,keys=tasteKeys()){
  const q=normalize(p.name+' '+p.tip)
- return tasteKeys().reduce((n,k)=>Math.max(n,signals[k]?.test(q)?5:catalog[k]?.[1]===p.kind?2:0),0)
+ return keys.reduce((n,k)=>Math.max(n,signals[k]?.test(q)?5:catalog[k]?.[1]===p.kind?2:0),0)
 }
 async function aiChoice(){
  const el=$('#askAnswers'),token=++activeQuery,c=map.getCenter()
- const options=all().filter(p=>c.distanceTo(p)<14000&&p.id<data.length).sort((a,b)=>tasteScore(b)-tasteScore(a)).slice(0,24)
+ const options=all().filter(p=>p.id<data.length&&c.distanceTo(p)<14000).sort((a,b)=>tasteScore(b)-tasteScore(a)).slice(0,24)
  if(!options.length){toast('Using nearby listings for this area');return pickOne()}
- el.innerHTML='<p>Matching your interests…</p>'
+ el.innerHTML=busyLabel('Matching your interests…')
  try{
   const result=await callService('rank',{interests:tasteKeys().map(k=>catalog[k]?.[0]),options:options.map(p=>({name:p.name,category:kinds[p.kind],tip:p.tip}))})
   if(token!==activeQuery||!el.isConnected)return
@@ -186,12 +268,24 @@ async function boot(){
  samplePlaces()
  seedPartners()
  fillRoutes()
- if(serverMode)try{services=await (await fetch('config')).json()}catch{}
+ if(serverMode){
+  const reveal=setTimeout(()=>{view.innerHTML='<div class="duoLaunch" role="status" aria-label="Opening Spot">'+logo+'</div>'},180)
+  try{services=await (await fetch('config',{signal:AbortSignal.timeout(6000)})).json()}catch{}
+  finally{clearTimeout(reveal)}
+ }
  if(!spotToken&&validPK(services.mapbox||'')&&!pref('spot.map.off'))spotToken=services.mapbox
  delete services.mapbox
- if(location.hash==='#map')return go('map',null,true)
+ if(location.hash.startsWith('#picks='))return readGuest()
+ if(location.hash==='#web'||new URLSearchParams(location.search).has('web'))document.body.classList.add('web')
+ if(!s.onboarded||!s.portrait||tasteKeys().length<3)return requireProfile()
+ if(document.body.classList.contains('web'))return openLibrary()
  if(location.hash==='#explore')return go('discover',null,true)
- if(!s.onboarded||location.hash==='#welcome'){if(location.hash==='#welcome'&&location.protocol!=='file:')history.replaceState(null,'',location.pathname+location.search);go('auth',0,true);return}
  go('map',null,true)
+ if(location.hash==='#mapbox')mapOptions()
 }
-boot().then(()=>{if(location.hash==='#mapbox')mapOptions()})
+function requireProfile(){
+ creating=true;pick=[...tasteKeys()];portrait=s.portrait||''
+ profileName=s.onboarded?s.name:''
+ return s.onboarded?(portrait?go('taste',null,true):go('auth',2,true)):go('auth',0,true)
+}
+boot()

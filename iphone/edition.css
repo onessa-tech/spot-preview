@@ -79,19 +79,15 @@ body{background:radial-gradient(ellipse at 18% 53%,#d1e2e4,transparent 58%),radi
 .welcome .authBody small{text-align:center;font-size:13px}
 #phone .welcome .authBody input{padding:15px 19px}
 #phone .welcome .authBody .primary{min-height:54px}
-#phone .scene:not(.mapWrap) nav:before{background:linear-gradient(transparent,var(--paper) 60%)}
-#phone .scene nav .dock,#phone .mapWrap:not(.night) nav .dock{background:#ffffff9c;box-shadow:0 7px 25px #25231e1e,inset 0 1px 4px white,0 1px 3px #0002;backdrop-filter:blur(20px) saturate(155%);-webkit-backdrop-filter:blur(20px) saturate(155%);border:1px solid #fff9}
-#phone .scene nav .dock button{background:transparent;color:#575956}
+#phone .scene:not(.mapWrap) nav:before{background:linear-gradient(transparent,#faf9f68c 76%)}
+#phone .scene nav .dock button{background:transparent;color:#333630}
 #phone .scene:not(.night) nav .dock button.on{background:#191a18;color:white;box-shadow:0 2px 6px #0002}
 #phone .scene nav .fab,#phone .mapWrap nav .fab{background:linear-gradient(160deg,#ff7841,#ef390d);color:white;border-color:#fff8;box-shadow:0 4px 12px #9f351933,inset 0 1px 4px #fff8}
-#phone .night nav .dock{background:#161817c7}
 #phone .night nav .dock button{color:#fff}
 #phone .night nav .dock button.on{background:#fff;color:var(--ink)}
 #phone .nav svg{stroke-width:1.7}
 #phone .mapWrap .setup button{min-width:44px;height:44px}
 #phone .mapWrap .setup .round{padding:0}
-#phone .mapWrap .setup .askPill{background:var(--ink);color:white;box-shadow:0 3px 14px #15151920}
-#phone .mapWrap .setup .askPill svg{color:#ff7143}
 #phone .mapWrap .pin .tick{background:var(--accent)}
 #phone .mapWrap .pin.cluster{background:#242521;color:white;box-shadow:0 4px 10px #0002,inset 0 2px 3px #fff3}
 #phone .ribbon{display:flex;align-items:center;position:absolute;bottom:calc(78px + var(--map-bottom));padding:8px 18px;gap:9px;overflow:auto;inset-inline:0;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:18px;z-index:3;pointer-events:auto}
@@ -156,8 +152,6 @@ body{background:radial-gradient(ellipse at 18% 53%,#d1e2e4,transparent 58%),radi
 #phone .mapWrap .credit{top:auto;bottom:max(7px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);white-space:nowrap;animation:none;border-radius:12px;padding:2px 6px}
 @media(min-width:551px){#phone .mapWrap .credit{bottom:19px}}
 #phone .mapWrap .credit a{color:#2c3033}
-#phone .scene.mapWrap .setup .askPill{background:#191a18}
-#phone .mapWrap:not(.night) .mapCtrl .round{background:#fffd}
 #phone .mapWrap .peek .thumb{width:66px;height:68px}
 #phone .mapWrap:not(.night) .peek .primary.ink{background:var(--ink);color:white}
 #phone .mapWrap .peek :is(.primary,.glass){min-width:0;padding:0 12px}
@@ -173,8 +167,8 @@ body{background:radial-gradient(ellipse at 18% 53%,#d1e2e4,transparent 58%),radi
 #phone .sheet .field textarea{white-space:pre-wrap}
 
 #phone .brand{gap:5px}
-#phone .brand .spotSymbol{width:29px;height:29px}
-#phone .brand .spotType{width:64px;height:auto;transform:translateY(1.5px)}
+#phone .brand .duoSymbol{width:30px;height:30px;flex:none}
+#phone .brand .duoType{width:94px;height:auto;flex:none;color:#ff511b}
 
 #phone .destinations button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:7px 0;width:20cqw;font-size:13px;border-radius:18px}
 #phone .destinations .cityStamp{width:23px;height:23px;flex:none}
@@ -189,3 +183,125 @@ body{background:radial-gradient(ellipse at 18% 53%,#d1e2e4,transparent 58%),radi
 .metal.rendered canvas{opacity:1}
 .metal[data-destination]:after{background:#452a2054;height:5%;left:25%;width:50%;bottom:-3%}
 @media(max-height:695px){.fan{height:18dvh}.pitch{padding-block:0}}
+
+/* The badge is decorative. The entire photograph and label open the picker. */
+#phone .portrait i {
+  display:grid;place-items:center;width:28px;height:28px;padding:0;
+  bottom:4px;right:4px;line-height:1;box-shadow:0 1px 5px #17181626;
+}
+#phone .portrait i svg {width:16px;height:16px;stroke-width:2.4}
+#phone .photoButton {gap:9px;margin:6px auto 10px}
+
+/* Keep controls reachable while giving the library and map more room. */
+#phone :is(.scene:not(.mapWrap,.welcome),.sheet) .primary {min-height:48px}
+#phone :is(.scene:not(.mapWrap),.sheet) button.pill {min-height:44px;padding-inline:13px}
+#phone .sheet .stack {gap:9px}
+#phone .column {gap:11px}
+#phone .topspace {margin-top:12px}
+#phone .group {margin:17px 0 7px}
+#phone .item {padding:9px 0;gap:11px;min-height:44px}
+#phone .item .print.thumb {width:48px;height:48px;border-radius:13px}
+#phone .scene button.cover {
+  height:auto;min-height:clamp(142px,44cqw,184px);padding:14px;gap:5px;border-radius:20px;
+}
+#phone .scene button.cover .tag {min-height:27px;padding:4px 10px}
+#phone .edHead {margin:14px 0}
+#phone .filmstrip {gap:10px}
+#phone .snap {width:64cqw;height:71cqw;border-radius:20px}
+#phone .profile {padding:10px 0 14px;gap:9px}
+#phone .profile .avatar.big {width:72px;height:72px}
+#phone .profileActions {flex-wrap:wrap;justify-content:center;gap:8px}
+#phone .stats {padding:11px 0}
+#phone .scene .tile.stack {padding:13px;gap:8px}
+#phone .featurePhoto {height:clamp(126px,min(48cqw,23dvh),210px);border-radius:20px}
+#phone .tasteGrid {gap:8px}
+#phone .tasteGrid button {aspect-ratio:1.62;border-radius:18px;padding:10px}
+#phone .tasteGrid button:after {background:linear-gradient(transparent 22%,#100c17df)}
+#phone .taste h1 {margin-top:10px}
+#phone .taste p {margin:8px 0 14px}
+#phone .tasteFoot {padding-top:10px}
+#phone .scene nav .dock button {height:48px;flex:1;min-width:0;white-space:nowrap;letter-spacing:-.03em}
+#phone .scene nav .fab {width:52px;height:52px;flex:none}
+#phone .mapWrap .ribbon {bottom:calc(68px + var(--map-bottom))}
+#phone .spotChip {gap:8px;border-radius:19px;padding:6px 9px 6px 6px}
+#phone .spotChip .print {height:46px;width:46px;border-radius:13px}
+@media(min-height:641px){
+  #phone .mapWrap:has(.ribbon:not(:empty)) :is(.setup,.mapCtrl){bottom:calc(147px + var(--map-bottom))}
+}
+
+#phone .scene nav {width:calc(100% - 28px);gap:8px}
+#phone .scene nav .dock {min-width:0;gap:0;padding:4px}
+#phone #quickResults:not(:empty) {margin:10px 0}
+#phone #quickResults + .stack {margin-top:8px}
+@media(max-width:365px) {
+  #phone .scene nav .dock button {font-size:10px}
+  #phone .scene .bar:has([data-a="answer"]) h1 {font-size:31px}
+  #phone .scene nav {width:calc(100% - 16px);gap:5px}
+  #phone .scene nav .fab {width:46px;height:46px}
+}
+
+/* Frosted controls float over moving content. Keep reading surfaces opaque. */
+#phone .scene {
+ --glass-tint:255 255 255;
+ --glass-edge:#ffffffbf;
+ --glass-shine:#ffffffba;
+ --glass-shadow:#18202a25;
+ --frost:blur(8px) saturate(155%);
+}
+#phone .scene.night {
+ --glass-tint:42 43 51;
+ --glass-edge:#ffffff40;
+ --glass-shine:#ffffff4a;
+ --glass-shadow:#0006;
+}
+#phone .scene nav .dock,
+#phone .scene.mapWrap :is(.mapTop button:not(.on),.mapCtrl .round,.setup .liquid,.spotChip,.peek) {
+ background:linear-gradient(148deg,#fff2,transparent 53%,#fff1),rgb(var(--glass-tint) / var(--opacity,.46));
+ border:1px solid var(--glass-edge);
+ box-shadow:inset 0 1px 2px var(--glass-shine),inset 0 -1px 3px #0000000e,0 4px 12px var(--glass-shadow),0 1px 2px #14172711;
+ -webkit-backdrop-filter:var(--frost);
+ backdrop-filter:var(--frost);
+}
+#phone .scene nav .dock{--opacity:.63;--frost:blur(16px) saturate(150%)}
+#phone .scene.mapWrap nav .dock{--opacity:.35;--frost:blur(5px) saturate(165%)}
+#phone .scene.mapWrap .spotChip{--opacity:.56;--frost:blur(12px) saturate(145%)}
+#phone .scene.mapWrap .peek{--opacity:.78;--frost:blur(22px) saturate(135%)}
+#phone .scene.mapWrap:not(.night) .spotChip small{color:#494a47}
+@media (prefers-reduced-transparency:reduce){
+ #phone .scene nav .dock,#phone .scene.mapWrap :is(.mapTop button:not(.on),.mapCtrl .round,.setup .liquid,.spotChip,.peek){--opacity:1;--frost:none}
+}
+/* An amber highlight over a darker vermilion centre keeps the label legible. */
+#phone .scene.mapWrap .setup .askPill,#phone .sheet :is(.askPill,.sendAsk){
+ position:relative;isolation:isolate;overflow:hidden;
+ color:#fff;font-weight:550;letter-spacing:-.025em;
+ background:radial-gradient(ellipse 66% 145% at 98% -22%,#ffd274 3%,#ff812a 43%,transparent 87%),
+ radial-gradient(ellipse 73% 136% at 2% 126%,#ff9550 5%,#ff5112 47%,transparent 89%),
+ linear-gradient(155deg,#ff4b11 0%,#bb3108 59%,#f83e0b);
+ border:1px solid #ffffff69;
+ box-shadow:0 3px 11px #c3331042,inset 0 1px 3px #fff6,inset 0 -1px 3px #7f110016;
+ text-shadow:0 1px 3px #70200155;
+}
+#phone .askPill:after,#phone .sendAsk:after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:var(--noise);opacity:.28;mix-blend-mode:overlay
+}
+#phone .askPill svg,#phone .sheet .sendAsk svg{color:inherit;stroke-width:2}
+
+/* The Duo mark turns for 840 ms and rests for 1160 ms. Never delay a result. */
+#phone .mapTop .city:before{content:none}
+#phone .mapTop .city .duoSymbol{color:#ff511b;width:22px;height:22px;flex:none}
+#phone .duoBusy{display:inline-flex;gap:8px;align-items:center;vertical-align:middle}
+#phone .duoBusy .duoSymbol{width:21px;height:21px;flex:none;fill:currentColor;stroke:none}
+#phone .duoLaunch{position:absolute;inset:0;display:grid;place-items:center;background:#ff511b;color:white}
+#phone .duoLaunch .brand{flex-direction:column;gap:14px}
+#phone .duoLaunch .duoSymbol{width:88px;height:88px}
+#phone .duoLaunch .duoType{width:156px;color:white}
+@keyframes duoTurn{0%{transform:rotate(0)}42%,100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:no-preference){
+ #phone .duoSymbol{transform-box:view-box;transform-origin:center}
+ #phone .duoType .turn{transform-origin:50px 50px;animation:duoTurn 2s cubic-bezier(.52,0,.18,1) infinite}
+ #phone :is(.duoBusy,.duoLaunch,.city.searching) .duoSymbol{animation:duoTurn 2s cubic-bezier(.52,0,.18,1) infinite}
+ @keyframes idleTurn{0%{transform:rotate(0)}14%,100%{transform:rotate(360deg)}}
+ #phone .city:not(.searching) .duoSymbol{animation:idleTurn 6s cubic-bezier(.52,0,.18,1) 3s infinite}
+ #phone .city.searching .duoSymbol{animation-delay:160ms}
+}

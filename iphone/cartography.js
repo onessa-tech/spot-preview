@@ -95,6 +95,8 @@ function worldwide(host){
    }
    // Place names get first choice of space. Keep the surrounding map legible.
    const pins=$$('#map .marker'),rect=host.getContainer().getBoundingClientRect(),ratio=rect.width/size.x
+   const measure=document.createElement('canvas').getContext('2d')
+   measure.font='600 12px -apple-system,BlinkMacSystemFont,Arial,sans-serif'
    let slots=zoom<11?4:zoom<15?5:12
    for(const pin of pins){
     pin.querySelector('.pinName')?.remove()
@@ -102,14 +104,15 @@ function worldwide(host){
     const name=pin.dataset.name
     if(!name)continue
     const r=pin.getBoundingClientRect(),x=(r.left-rect.left)/ratio+20,y=(r.top-rect.top)/ratio+20
-    if(y<140||y>size.y-177||x<10||x>size.x-10)continue
-    const w=Math.min(118,name.length*6.4+8)
+    if(y<105||y>size.y-(document.querySelector('.peek')?295:document.querySelector('.ribbon:not(:empty)')?253:185)||x<10||x>size.x-10)continue
+    const w=Math.ceil(measure.measureText(name).width)+14
+    if(w>155)continue
     for(const side of [1,-1]){
      const left=side===1?x+27:x-w-27
      if(left<9||left+w>size.x-9||boxes.some(([l,t,r,b])=>left+w>l&&left<r&&y+13>t&&y-13<b))continue
      const caption=document.createElement('span');caption.className='pinName'
      caption.textContent=name;caption.style.width=w+'px';caption.style[side===1?'left':'right']='47px'
-     if(side<0)caption.style.textAlign='right'
+     caption.style.textAlign='center'
      pin.append(caption);boxes.push([left,y-24,left+w,y+24]);slots--;break
     }
    }

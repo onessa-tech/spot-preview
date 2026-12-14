@@ -1,0 +1,251 @@
+/* Map marks: pearl for a place, enamel check for a save, ink for a count. */
+.glyph{display:inline-grid;place-items:center;flex:none;font:21px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;letter-spacing:0;text-shadow:none}
+#phone .mapWrap .marker .pin{width:40px;height:40px;border-radius:50%;border:1px solid #fff;background:radial-gradient(ellipse at 48% 30%,#fff 39%,#f6f5f2 80%);box-shadow:inset 0 -2px 3px #312f2d13,0 1px 3px #28252025,0 4px 10px #28252026;transition:scale .18s ease,outline .18s ease}
+#phone .mapWrap .marker .pin.cluster{color:#fff;background:#252623;border:2px solid #fff;font-size:15px}
+#phone .marker .pin.cluster:after{display:none}
+#phone .mapWrap .chosen .pin{outline:3px solid var(--accent);scale:1.09}
+#phone .pin .tick{width:16px;height:16px;bottom:-2px;right:-2px;border:1.8px solid white;box-shadow:0 1px 3px #0002}
+#phone .pin .tick svg{width:10px;height:10px;stroke-width:3.3}
+#phone .mapWrap .marker .pinName{top:9px;padding:2px 6px;white-space:nowrap;letter-spacing:-.02em;color:#20211d;background:#fffE;border-radius:11px;text-shadow:none;font:600 12px/18px -apple-system,BlinkMacSystemFont,Arial,sans-serif;box-shadow:0 1px 5px #0001}
+#phone .night .marker .pinName{background:#242521ed;color:white}
+#phone .night .marker .pin:not(.cluster){background:#373838;border-color:#fff6}
+#phone .scene .saveState{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-height:44px;border-radius:28px;white-space:nowrap;font-size:14px}
+#phone .scene .saveState svg{width:15px}
+#phone .mapWrap .peek .row{gap:5px}
+#phone .mapWrap .peek .row button{font-size:13px;width:auto;min-width:0;min-height:43px;flex:1;padding:0 6px;gap:3px}
+#phone .mapWrap .peek .row button svg{width:15px}
+#phone .mapWrap:not(.night) .peek .saveState{background:#fff9;color:var(--ink);border:1px solid var(--line)}
+#phone .mapWrap:not(.night) .peek [data-a^="save:"]{background:var(--fog);color:var(--ink)}
+#phone .spotTools,#phone .utilities{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#phone .spotTools .pill,#phone .utilities .pill,#phone [data-a=answer]{min-height:38px;padding-inline:12px;gap:5px;font-size:13px}
+#phone :is(.spotTools,.utilities) svg,#phone [data-a=answer] svg{width:16px}
+#phone .myTip{color:var(--ink);padding-left:12px;border-left:2px solid var(--accent);overflow-wrap:anywhere}
+#phone select{font:inherit;color:var(--ink);background:var(--fog);border:0;border-radius:20px;min-height:38px;padding:0 11px;max-width:100%}
+#phone #spotKind{display:block;width:100%;margin-top:5px}
+#phone .sheet label .field{margin-top:5px}
+#phone .sheet .photoChoices label{display:flex;align-items:center;gap:5px;flex:none}
+#phone :is(.sheet,.guest) input:is([type=checkbox],[type=radio]){width:20px;height:20px;flex:none;accent-color:var(--ink)}
+#phone .sharePick img,#phone .photoChoices img{width:54px;height:54px;border-radius:12px;object-fit:cover}
+#phone .sharePick .field{margin-block:8px}
+#phone :is(.sharePick,.guest,.sheet,.savedRow) h3{overflow-wrap:anywhere}
+#phone .sharePick textarea,#phone #shareCopy{height:74px;min-height:0;overflow-wrap:anywhere}
+#phone .guest{margin-top:8px;gap:16px}
+#phone .guest img{border-radius:15px;width:100%;max-height:215px;object-fit:cover}
+#phone .guest .pill{text-decoration:none;display:flex}
+#phone .sheet a.primary{color:white;text-decoration:none}
+#phone .libraryTools{display:grid;min-width:0;gap:6px;margin-block:12px}
+#phone .libraryTools .field{min-height:44px}
+#phone .libraryTools .rail{margin-inline:0;padding:0;gap:5px}
+#phone .filters select{font-size:13px;max-width:33%;flex:none;padding-inline:7px;min-height:35px}
+#phone .libMain{min-width:0}
+#phone .resultCount{margin-top:7px}
+#phone .resultCount .ghost{font-size:13px;color:var(--muted)}
+.savedRow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+#phone .savedRow .item{border:none;min-width:0;flex:1;gap:11px;padding:9px 0}
+#phone .savedRow .item .grow{min-width:0}
+#phone .savedRow .thumb{width:46px;height:46px;border-radius:14px;background:white}
+#phone .savedRow .item small{font-size:13px;overflow-wrap:anywhere}
+#phone .savedRow .round{flex:none;width:39px;height:39px;background:transparent}
+#phone .savedRow .round svg{width:17px}
+#phone .savedRow .item[data-a^="detail:"]>svg{display:none}
+#phone .savedRow [aria-pressed=true]{color:#bf370e}
+#phone .pickFoot{position:sticky;bottom:0;padding:9px 0;background:var(--veil);backdrop-filter:blur(20px)}
+#phone .scroll:has(.pickFoot){padding-bottom:var(--bottom)}
+#phone .pickFoot :disabled{opacity:.45}
+.deskHead,.deskPanel{display:none}
+@media(min-width:850px){
+ body.web #phone[data-screen=library]{position:fixed;inset:0;transform:none;width:100vw;height:100dvh;border-radius:0;box-shadow:none;--side:max(48px,calc((100vw - 1120px)/2));--top:22px;--bottom:10px}
+ body.web #phone[data-screen=library] :is(#hardware,nav,.libMain .utilities){display:none}
+ body.web #phone[data-screen=library]:after{display:none}
+ body.web #phone .deskHead{display:flex;align-items:center;gap:12px;padding:0 0 20px;margin:0 0 30px;border-bottom:1px solid var(--line)}
+ .deskHead span{margin-right:auto;font-size:14px;color:var(--muted)}
+ body.web #phone .deskHead .pill{font-size:14px;padding:0 15px}
+ body.web #phone[data-screen=library] .scroll>.bar{background:var(--paper)}
+ body.web #phone[data-screen=library] #layers{justify-content:center;align-items:center;--side:24px}
+ body.web #phone[data-screen=library] .sheet{width:470px;border-radius:28px;padding-bottom:24px}
+ body.web #phone[data-screen=library] .scroll{padding-bottom:32px}
+ body.web #phone[data-screen=library] .libraryBody>.tabs{width:370px;top:56px;margin:10px 0 20px}
+ body.web #phone .deskLayout{display:grid;grid-template-columns: minmax(0,1fr) 30%;gap:6%}
+ body.web #phone .deskPanel{display:grid;align-content:start;position:sticky;top:116px;align-self:start;gap:5px}
+ body.web #phone .deskPanel .deskPhoto{width:100%;height:clamp(125px,14vw,200px);border-radius:18px;margin-bottom:12px}
+ body.web #phone .deskPanel .item{justify-content:space-between;font-size:16px;overflow-wrap:anywhere}
+ body.web #phone .deskPanel small{flex:none}
+ body.web #phone .deskPanel .mini{margin-top:14px}
+ body.web #phone .libraryTools{margin:0;gap:12px}
+ body.web #phone .libraryTools .filters{display:flex;flex-wrap:wrap}
+ body.web #phone .libraryTools select{width:auto;max-width:32%;padding:0 12px;font-size:14px}
+ body.web #phone .savedRow:hover{background:#f3f2ef}
+ body.web #phone .pickFoot{max-width:64%}
+}
+@media(max-width:365px){
+ #phone .utilities .pill{padding:0 9px;font-size:12px}
+ #phone .mapWrap .peek .row button{font-size:12px}
+}
+
+#phone .resultCount [hidden]{display:none}
+#phone .resultCount{gap:12px}
+#phone .resultCount #matches{margin-right:auto}
+#phone .resultCount .ghost{display:inline-flex;align-items:center;gap:4px;padding:0 2px}
+#phone .resultCount svg{width:16px}
+#phone .report{margin-top:12px;background:#fff;border-radius:20px;padding:10px 15px 15px;box-shadow:0 0 0 1px var(--line);overflow-wrap:anywhere}
+#phone .report .round{width:32px;height:32px}
+#phone .report .pill{margin-top:12px}
+#phone .webLookup{margin-block:12px}
+#phone .webLookup .pill{font-size:14px}
+#phone .webLookup #outside:not(:empty){margin-top:10px}
+#phone .webLookup .item{overflow-wrap:anywhere}
+#phone .libraryBody .filters{display:grid;grid-template-columns:1.04fr 1.18fr 1fr .85fr}
+#phone .libraryBody .filters select{min-width:0;width:100%;max-width:none;padding-inline:5px;font-size:13px}
+#phone .libraryBody .filters:has(option:checked:not([value=""])){grid-template-columns:1fr 1fr}
+#phone .libraryBody .filters:has(option:checked:not([value=""])) select:has(option:checked:not([value=""])){background:var(--ink);color:white}
+@media(max-width:365px){#phone .libraryBody .filters{grid-template-columns:1fr 1fr}}
+@media(min-width:850px){
+ body.web #phone .libraryBody .filters,body.web #phone .libraryBody .filters:has(option:checked:not([value=""])){grid-template-columns:repeat(4,1fr)}
+ body.web #phone .libraryBody .filters select{padding-inline:10px}
+ body.web #phone .deskHead .ghost{display:flex;align-items:center;gap:5px;font-size:14px}
+}
+#phone .scene .peek .row{align-items:center}
+#phone .mapWrap .peek .row button{height:44px;min-height:44px}
+#phone .mapWrap .peek p:empty{display:none}
+#phone .marker .pin .glyph{filter:drop-shadow(0 1px 1px #0001)}
+#phone .night .marker .pin.cluster{border-color:#fafafaab;background:#f3f2ef;color:#242521}
+#phone .libraryBody .savedRow [aria-pressed=true] > svg{background:var(--accent);border-radius:50%;color:white;padding:3px}
+#phone .deskPanel .deskPhoto img{object-fit:cover}
+#phone .sheet label input[type=radio]{width:20px;height:20px}
+#phone .sheet label.item{overflow-wrap:anywhere}
+#phone #askAnswers .item .thumb:has(.glyph){filter:none}
+
+
+#phone .resultCount [hidden]{display:none!important}
+#phone .portraitEdit .portrait>svg{width:53px;height:53px;stroke-width:1.35;color:#85867f}
+#phone .portraitEdit .crop{width:min(100%,290px);margin:0 auto 8px;text-align:center}
+#phone .crop summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:32px}
+#phone .crop label{display:grid;grid-template-columns:90px 1fr;align-items:center;font-size:14px;text-align:left;gap:8px;min-height:34px}
+#phone .portraitEdit .crop input[type=range]{appearance:auto;background:transparent;accent-color:var(--ink);height:28px;min-width:0;width:100%;margin:0;padding:0;border:none;box-shadow:none}
+#phone .portraitEdit .photoButton{align-items:center}
+#phone .portraitEdit .portrait{overflow:visible}
+#phone .portraitEdit .portrait img{min-width:0;min-height:0}
+#phone .portraitEdit .portrait i svg{display:block}
+#phone .sheet .portraitEdit .photoButton{display:flex}
+#phone .scene.auth .portraitEdit{display:block}
+
+
+/* The map is already mounted and keeps its camera through all five steps. */
+#phone .lockedMap :is(nav,.ribbon,.mapCtrl,.setup,#peeks,.information){display:none}
+#phone .lockedMap .mapTop{opacity:.83;pointer-events:none}
+#phone .lockedMap .leaflet-map-pane{pointer-events:none}
+#phone #entry.entry{
+ --entry-gap:clamp(12px,4cqw,20px);
+ z-index:5;inset:0 0 max(calc(var(--bottom) + 22px),40px);
+ background:transparent;color:var(--ink);
+ display:flex;flex-direction:column;justify-content:end;
+ padding:var(--top) var(--entry-gap) 6px;animation:none;
+}
+#entry:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#f9f8f50d,#fcfbf800 38%,#eeeae448);backdrop-filter:blur(1.6px);-webkit-backdrop-filter:blur(1.6px);mask-image:linear-gradient(#000 0%,#000b 25%,#000 85%,transparent);-webkit-mask-image:linear-gradient(#000 0%,#000b 25%,#000 85%,transparent)}
+#phone #entry>.scroll{height:auto;max-height:100%;padding:0 30px 4px;margin:0 -30px -4px;position:relative;overflow:visible}
+#phone #entry .entryCard{
+ display:flex;flex-direction:column;gap:12px;
+ position:relative;min-height:0;
+ padding:17px 20px 20px;
+ border:1px solid #ffffffeb;border-radius:33px;
+ background:linear-gradient(140deg,#ffffffda,#fffefaad 76%,#fdfbf8a8);
+ box-shadow:inset 0 1px 2px #ffffffe6,0 12px 30px #2725251a,0 2px 6px #2825200d;
+ backdrop-filter:blur(26px) saturate(1.32);-webkit-backdrop-filter:blur(26px) saturate(1.32);
+ animation:arrive .3s var(--ease) both;
+}
+#phone #entry.auth .entryCard{max-height:calc(100dvh - var(--top) - var(--bottom) - 48px);overflow-y:auto;scrollbar-width:none}
+#phone #entry .entryHead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:38px;flex:none;gap:8px}
+#phone #entry .entryHead .round{height:38px;width:38px;background:#1a1c1910}
+#phone #entry .entryHead>:last-child:not(:first-child){justify-self:end}
+#phone #entry .entryHead .ghost{min-height:38px;padding:0 3px}
+#entry .steps{display:flex;align-items:center;gap:4px}
+#entry .steps i{width:12px;height:4px;background:#191b181d;border-radius:4px}
+#entry .steps .done{background:var(--accent)}
+#phone #entry .entryCard h1{font-size:clamp(26px,8cqw,33px);font-weight:500;line-height:1.07;letter-spacing:-.055em;outline:none;margin:0;text-wrap:balance}
+#phone #entry .entryCard p{font-size:15px;line-height:1.4;margin:0;max-width:none;color:#545652}
+#phone #entry .authBody{margin:0;gap:10px;display:flex}
+#phone #entry .authBody label{margin:4px 0 0;gap:5px;font-size:13px}
+#phone #entry .authBody input:not([type=range]){padding:12px 16px;font-size:16px;border-radius:18px;min-height:46px;background:#ffffffc2}
+#phone #entry .authBody .primary{min-height:47px;font-size:15px}
+#phone #entry .demoMessage{padding:13px 15px;border-radius:18px}
+#phone #entry .authBody>small{text-align:center;font-size:12px}
+#phone #entry .authBody .ghost{min-height:32px}
+#phone #entry #authError:empty{display:none}
+#phone #entry .portraitEdit .photoButton{margin:3px auto 6px;gap:6px}
+#phone #entry .portrait{width:104px;height:104px;background:#fff9;border:1px solid var(--line)}
+#phone #entry .portrait>svg{width:40px;height:40px}
+#phone #entry .crop{margin-bottom:0}
+#phone #entry .crop summary{min-height:22px}
+#phone #entry .tasteCard{height:min(75%,615px);padding-bottom:14px;gap:9px}
+#phone #entry .tasteCard .scroll{height:auto;flex:1;min-height:0;padding:2px;scroll-padding-top:4px}
+#phone #entry .tasteCard .tasteGrid{padding-bottom:0}
+#phone #entry .tasteGrid button{border-radius:15px;aspect-ratio:1.55}
+#phone #entry .tasteGrid b{right:7px;top:7px;width:21px;height:21px}
+#phone #entry .tasteGrid button span{font-size:14px}
+#phone #entry .tasteFoot{position:static;background:none;backdrop-filter:none;padding:1px 0 0;flex:none;gap:6px}
+#phone #entry .tasteFoot .primary{font-size:15px}
+#phone #entry .tasteFoot .ghost{font-size:14px;padding:0 4px}
+#phone .firstOffer{display:flex;align-items:center;gap:6px;padding:8px 10px 8px 14px;border:1px solid white;background:var(--veil);border-radius:21px;flex:none;scroll-snap-align:start}
+#phone .firstOffer .ghost{display:flex;align-items:center;gap:6px;color:var(--ink)}
+#phone .firstOffer .round{width:33px;height:33px}
+#phone .firstOffer svg{width:17px}
+#phone .firstOffer .ghost svg{color:var(--accent)}
+#phone .night .firstOffer{background:#242521cc;border-color:#fff3}
+#phone .night .firstOffer .ghost{color:white}
+@keyframes arrive{from{opacity:.65;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(min-width:551px){#phone #entry.auth .entryCard{max-height:733px}}
+@media(max-height:720px){#phone #entry .entryCard{padding:13px 17px 16px;gap:8px}#phone #entry .tasteCard{height:79%}#phone #entry .authBody{gap:8px}}
+@media(prefers-reduced-motion:reduce){#phone #entry .entryCard{animation:none}}
+
+
+#phone #entry .tasteGrid .interestArt{position:absolute;inset:0;z-index:-2}
+#phone #entry .tasteGrid .interestArt img{z-index:0}
+#phone .lockedMap .credit{pointer-events:auto}
+#phone .lockedMap .marker{pointer-events:none}
+#phone #entry.entry.auth .entryCard{background:linear-gradient(137deg,#ffffffe0,#fffcf9b5 63%,#fffdf994)}
+#phone #entry .crop label{margin:0}
+
+#phone #entry .tasteFoot .primary:disabled{background:#24252117;color:#646560;box-shadow:none;opacity:1;cursor:default}
+#phone #entry .starterCard{height:min(78%,615px)}
+#phone #entry .starterCard .area button{display:flex;align-items:center;gap:6px;max-width:60%;white-space:normal;overflow-wrap:anywhere;min-height:38px;font-size:14px}
+#phone #entry .area svg{flex:none;width:16px}
+#phone #entry .starterCard .firstPin{padding:9px 10px;gap:10px;border-radius:18px;margin-bottom:5px;border:1px solid var(--line);background:#ffffff80}
+#phone #entry .firstPin[aria-pressed=true]{color:var(--ink);background:white;box-shadow:none}
+#phone #entry .firstPin[aria-pressed=true]>svg{background:var(--accent);border-radius:50%;padding:3px;color:white}
+#phone #entry .firstPin small{color:var(--muted);font-size:12px}
+#phone #entry .firstPin b{font-size:16px;font-weight:550;overflow-wrap:anywhere}
+#phone #entry .firstPin .thumb{width:39px;height:39px;border-radius:11px}
+#phone #entry .firstPin .grow{min-width:0}
+#phone #entry .starterCard .loading{padding:20px 10px}
+#phone #entry .starterCard p{font-size:14px}
+#phone #entry .authBody[data-step=profile] .portrait{width:92px;height:92px}
+#phone #entry .authBody[data-step=profile] .portraitEdit .photoButton{margin-block:0}
+
+
+#phone #entry #pickRows{margin-top:0;padding:1px 0}
+#phone #entry .firstPin{margin:0 0 6px}
+
+/* Profile picks and private library grouping */
+#phone .recList{margin-top:22px;position:relative}
+#phone .recControls{position:sticky;top:56px;z-index:3;padding:10px 0;background:var(--veil);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#phone .recControls h2{font-size:clamp(16px,4.7vw,20px);letter-spacing:-.04em}
+#phone :is(.recControls h2,.placeGroup) small{display:inline;color:var(--muted);font-size:13px;font-weight:450;margin-left:4px}
+#phone .recFilters{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px}
+#phone .recFilters select,#phone .groupChoice,#phone .lightSwitch{min-height:36px;font-size:13px;letter-spacing:-.02em;color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:0 8px;background:var(--paper);min-width:0;width:100%}
+#phone .groupChoice{width:auto;flex:none}
+#phone .lightSwitch{display:inline-flex;gap:4px;align-items:center;width:auto;padding-inline:11px}
+#phone .lightSwitch[aria-pressed=true],#phone .scene .spotTools .pill.isLit{color:#fff;background:#d73a0b;border-color:transparent}
+#phone .lightSwitch svg,#phone .lit svg{width:16px;height:16px}
+#phone .lit,#phone .lightSwitch[aria-pressed=false] svg{color:var(--accent)}
+#phone .lit{display:inline-flex}
+#phone .recList .item .grow{min-width:0;overflow-wrap:anywhere}
+#phone .recList .item{gap:9px}
+#phone .recList .item small{font-size:13px}
+#phone .recList .item>svg{width:16px;flex:none}
+#phone .groupTools{margin:12px 0 0}
+#phone .placeGroup{font-size:18px;letter-spacing:-.035em;margin:19px 0 4px;overflow-wrap:anywhere}
+#phone .noPicks{padding:10px 0;display:grid;gap:14px;justify-items:start}
+#phone .sheet label.setLight{display:flex;align-items:center;gap:9px;min-height:48px;color:var(--ink);font-size:15px;cursor:pointer}
+#phone .sheet label.setLight input{width:19px;height:19px;accent-color:var(--accent);margin-left:0}
+#phone .setLight small{display:block;color:var(--muted);font-size:13px}
+@media(max-width:360px){#phone .recFilters{grid-template-columns:1fr 1fr}#phone .recFilters button{grid-column:span 2;justify-content:center}}

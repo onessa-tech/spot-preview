@@ -226,8 +226,8 @@
 #phone #entry .firstPin{margin:0 0 6px}
 
 /* Profile picks and private library grouping */
-#phone .recList{margin-top:22px;position:relative}
-#phone .recControls{position:sticky;top:56px;z-index:3;padding:10px 0;background:var(--veil);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#phone .recList{margin-top:6px;position:relative}
+#phone .recControls{position:sticky;top:55px;z-index:3;padding:10px 0;background:var(--veil);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 #phone .recControls h2{font-size:clamp(16px,4.7vw,20px);letter-spacing:-.04em}
 #phone :is(.recControls h2,.placeGroup) small{display:inline;color:var(--muted);font-size:13px;font-weight:450;margin-left:4px}
 #phone .recFilters{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px}
@@ -243,9 +243,44 @@
 #phone .recList .item small{font-size:13px}
 #phone .recList .item>svg{width:16px;flex:none}
 #phone .groupTools{margin:12px 0 0}
-#phone .placeGroup{font-size:18px;letter-spacing:-.035em;margin:19px 0 4px;overflow-wrap:anywhere}
+#phone .placeGroup{font-size:18px;letter-spacing:-.035em;margin:10px 0 4px;overflow-wrap:anywhere}
 #phone .noPicks{padding:10px 0;display:grid;gap:14px;justify-items:start}
 #phone .sheet label.setLight{display:flex;align-items:center;gap:9px;min-height:48px;color:var(--ink);font-size:15px;cursor:pointer}
 #phone .sheet label.setLight input{width:19px;height:19px;accent-color:var(--accent);margin-left:0}
 #phone .setLight small{display:block;color:var(--muted);font-size:13px}
 @media(max-width:360px){#phone .recFilters{grid-template-columns:1fr 1fr}#phone .recFilters button{grid-column:span 2;justify-content:center}}
+
+/* Keep the person and their actions together above the picks. */
+#phone .personRow{display:flex;align-items:center;gap:11px;text-align:left}
+#phone .scene .personRow h1{font-size:24px;line-height:1.12;letter-spacing:-.05em;overflow-wrap:anywhere}
+#phone .personRow small{display:block;font-size:13px;margin-top:2px}
+#phone .personRow .white{font-size:14px;min-height:40px;padding-inline:17px}
+#phone .personRow .round{height:42px;width:42px}
+#phone .personBio{font-size:14px;line-height:1.35;letter-spacing:-.02em;margin:4px 0 8px;overflow-wrap:anywhere}
+#phone .selfRow{gap:14px;margin:6px 0 9px}
+#phone .selfRow .avatar{width:55px;height:55px}
+#phone .scene .selfRow h1{font-size:26px}
+#phone .statRow{display:flex;gap:16px;flex-wrap:wrap;row-gap:0}
+#phone .statRow button{font-size:13px;color:var(--muted);min-height:32px;letter-spacing:-.015em}
+#phone .statRow strong{font-weight:550;color:var(--ink);font-size:14px}
+#phone .profileTools{display:flex;gap:6px;align-items:center}
+#phone .scene .profileTools button.pill{flex:auto;min-height:38px;gap:5px;font-size:13px;padding:0 6px}
+#phone .profileTools svg{width:16px;height:16px}
+#phone .personRow.bar h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#phone .personRow.bar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#phone .mineRecent .item small{font-size:13px}
+#phone .privateNote{color:var(--muted);font-size:13px}
+#phone .mineRecent .group{margin-bottom:4px}
+#phone .mineRecent .group h3{font-size:18px}
+#phone .mineRecent .item{width:100%}
+#phone .mineRecent .group+.privateNote{display:block;margin-bottom:4px}
+#phone .recList[data-owner="0"] .recFilters{grid-template-columns:1fr 1fr}
+@container(max-width:365px){
+ #phone .profileTools svg{display:none}
+ #phone .statRow{gap:7px}
+ #phone .statRow button,#phone .statRow strong{font-size:12px}
+ #phone .selfRow{gap:9px}
+ #phone .selfRow .avatar{width:43px;height:43px}
+ #phone .scene .personRow h1{font-size:21px}
+ #phone .personRow small{font-size:12px}
+}

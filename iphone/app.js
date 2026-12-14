@@ -251,10 +251,25 @@ function guidePage(id){
  <div class="listSearch">${field('within','Search this collection')}</div><div id="withinItems">${g.ids.map(p=>guideItem(g,p)).join('')}</div>`}</div>`,g.art,'','cover')
 }
 function profile(i=0){
- let g=s.guides.map((a,id)=>a.author===i&&!a.trip?id:null).filter(a=>a!==null)
- return scene(`${i?header('Curator'):`<div class="bar">${logo}${round('settings','tune','Settings')}</div>`}<div class="profile">${avatar(i,true)}<h1>${e(who(i))}</h1><p>${e(i?people[i][2]:s.bio)}</p>${i?btn('follow:'+i,s.following.includes(i)?'Following':'Follow','white'):'<div class="row profileActions">'+ btn('editProfile','Edit profile','pill')+btn('mapOptions',I('map')+' Map style','pill')+'</div>'}</div>
- ${i?'':`<div class="tile stats">${btn('myPlaces',`<span><strong>${s.saved.length}</strong><small>Saved</small></span>`,'')}${btn('myLists',`<span><strong>${g.length}</strong><small>Collections</small></span>`,'')}${btn('following',`<span><strong>${s.following.length}</strong><small>Following</small></span>`,'')}</div>`}
- ${i?'':btn('invite',I('share')+' Invite a friend','pill topspace')}${recommendations(i)}${group(i?'Lists':'Your lists',i?'':btn('newGuide',I('plus')+' Create',''))}<div class="column">${g.map(card).join('')}</div>`,people[i][3],i?'':'profile')
+ const lists=s.guides.flatMap((g,id)=>g.author===i&&!g.trip?[id]:[])
+ const bio=i?people[i][2]:s.bio
+ const name=`<h1>${e(who(i))}</h1>`
+ const stat=(action,n,label)=>btn(action,`<strong>${n}</strong> ${label}`,'')
+ const heading=i?`<div class="bar personRow">${round('back','back','Back')}${avatar(i)}
+   <div class="grow">${name}<small>Curator · ${e(people[i][1])}</small></div>
+   ${btn('follow:'+i,s.following.includes(i)?'Following':'Follow','white')}</div>`:
+  `<div class="bar">${logo}${round('settings','tune','Settings')}</div>
+   <div class="personRow selfRow">${avatar(i)}
+    <div class="grow">${name}<div class="statRow">${stat('myPlaces',s.saved.length,'Saved')}${stat('myLists',lists.length,'Lists')}${stat('following',s.following.length,'Following')}</div></div>
+   </div>`
+ const actions=i?'':`<div class="profileTools">${btn('editProfile','Edit profile')+btn('mapOptions',I('map')+' Map style')+btn('invite',I('share')+' Invite a friend')}</div>`
+ const recent=i?[]:s.saved.filter(id=>!highlighted(id)).slice(0,3)
+ const privateSaves=recent.length?`<section class="mineRecent">${group('Recent saves',btn('myPlaces','View all '+I('next'),'ghost'))}<small class="privateNote">Only you can see these</small>${recent.map(id=>{
+  const p=place(id)
+  return item(id,'detail',I('next'),[p.city,kinds[p.kind],statusText(id)].join(' · '))
+ }).join('')}</section>`:''
+ const collections=i&&!lists.length?'':group(i?'Lists':'Your lists',i?'':btn('newGuide',I('plus')+' Create',''))+`<div class="column">${lists.map(card).join('')}</div>`
+ return scene(heading+(bio?`<p class="personBio">${e(bio)}</p>`:'')+actions+recommendations(i)+privateSaves+collections,people[i][3],i?'':'profile')
 }
 
 

@@ -9,8 +9,10 @@ function registerTown(t,y,x){
  if(!Object.hasOwn(cities,t)){cities[t]=[y,x];s.towns??={};s.towns[t]=[y,x]}
  return t
 }
+const framed=new URLSearchParams(location.search).has('frame')
+document.body.classList.toggle('framed',framed)
 function frame(){
- const d=matchMedia('(min-width:551px)').matches
+ const d=framed||matchMedia('(min-width:551px)').matches
  const factor=d?Math.min(1.07,(innerHeight-62)/874,(innerWidth-62)/402):1
  document.body.style.setProperty('--scale',factor)
  $('#clock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})
@@ -261,7 +263,12 @@ async function loadPhotos(id){
  const box=$('#pictures')
  if(!box)return
  if(id==='new'){box.innerHTML=pendingPhotos.map((url,i)=>picture(url,id,i)).join('');return}
- try{box.innerHTML=(await Promise.all((s.photos?.[id]||[]).map(async key=>picture(await photoOp('get',key),id,key)))).join('')}catch{toast('Unable to load photos')}
+ const key=JSON.stringify([id,s.photos?.[id]])
+ if(box.dataset.loaded===key)return
+ box.dataset.loaded=key
+ try{const markup=(await Promise.all((s.photos?.[id]||[]).map(async key=>picture(await photoOp('get',key),id,key)))).join('')
+  if(box.isConnected&&box.dataset.loaded===key)box.innerHTML=markup
+ }catch{delete box.dataset.loaded;toast('Unable to load photos')}
 }
 async function storePhotos(id,photos){
  try{

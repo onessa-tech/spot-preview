@@ -117,9 +117,6 @@ const tone=k=>({vinyl:6,coffee:0,drink:1,shop:5,culture:2,view:4,nature:3,eat:1}
 const thumb=p=>p.id!=null&&(p.id<data.length||s.samples?.[p.id]!=null)?printPhoto(photoKey(p),'thumb'):`<span class="thumb">${badge(p.kind,p.name)}</span>`
 function item(id,a='detail',suffix='',sub=''){const p=place(id);return btn(a+':'+id,`${thumb(p)}<div class="grow"><h3>${e(p.name)}</h3><small>${e(sub||p.city+' · '+kinds[p.kind]+' · '+(s.imported?.[p.id]?'Google Maps':s.external?.[p.id]?'OpenStreetMap':who(p.author)))}</small></div>${suffix||I('next')}`,'item')}
 function person(i){return `<div class="item">${btn('user:'+i,avatar(i)+`<div class="grow"><h3>${e(who(i))}</h3><small>${people[i][1]}</small></div>`,'grow row')}${btn('follow:'+i,s.following.includes(i)?'Following':'Follow',s.following.includes(i)?'pill':'white')}</div>`}
-function card(id){let g=guide(id);return btn('guide:'+id,`${photoCover(guidePhoto(g))}<div class="spread"><span class="tag">${g.price===null?I('lock'):''}${money(g)}</span><span class="tag">${count(g.ids.length)}</span></div>${breathingRoom()}<div><h2>${e(g.title)}</h2><p class="small" style="margin-top:7px">${e(who(g.author))} · ${e(g.trip?dateLabel(g.trip.start)+' – '+dateLabel(g.trip.end):place(g.ids[0]).city)}</p></div>`,'cover')}
-
-
 const labels={
  Milan:[['Brera',45.4707,9.183],['Duomo',45.463,9.1865],['Sempione',45.4747,9.175],['San Babila',45.4664,9.198],['Moscova',45.4784,9.181],['Porta Nuova',45.4808,9.194],['Cadorna',45.4681,9.176],['Guastalla',45.459,9.2],['Ticinese',45.456,9.178],['Porta Venezia',45.4759,9.203],['Isola',45.489,9.19],['Navigli',45.449,9.172]],
  Florence:[['Santa Croce',43.769,11.263],['Duomo',43.7732,11.254],['San Lorenzo',43.778,11.251],['Oltrarno',43.765,11.247],['San Niccolò',43.765,11.265],['Santa Maria Novella',43.774,11.24],['Arno',43.768,11.246]],
@@ -154,7 +151,7 @@ function mapHTML(){return `<div class="scene mapWrap"><div id="map"></div>
 <div id="peeks"></div>${nav('map')}${btn('credits','ⓘ','information','Map credits')}<div class="credit"><a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a></div></div>`
 }
 function setupMap(){
- map=L.map('map',{attributionControl:false,zoomControl:false,minZoom:2,maxZoom:20,maxBounds:[[-85,-180],[85,180]],zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView(position?.c||cities[city],position?.z||(spotToken?15:14))
+ map=L.map('map',{trackResize:false,attributionControl:false,zoomControl:false,minZoom:2,maxZoom:20,maxBounds:[[-85,-180],[85,180]],zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView(position?.c||cities[city],position?.z||(spotToken?15:14))
  worldwide(map);map.on('moveend',labelCity);labelCity()
  const host=map
  let idle
@@ -169,10 +166,11 @@ function setupMap(){
  host.on('unload',()=>clearTimeout(idle))
  layer=L.layerGroup().addTo(map)
  exploreArea(map)
- map.on('moveend',drawPins);map.on('click',()=>select(null));map.on('moveend',()=>position={c:map.getCenter(),z:map.getZoom()})
+ map.on('moveend',drawPins);map.on('click',()=>select(null));map.on('moveend',()=>{if(host===map)position={c:host.getCenter(),z:host.getZoom()}})
  drawPins()
 }
-function drawPins(){
+function drawPins(ev){
+ if(!map||(ev?.target&&ev.target!==map))return
  layer.clearLayers();map.fire("explore")
  const colors={pin:"#343547",vinyl:"#5240a7",eat:'#d74a32',drink:'#863956',nature:'#28775e',view:'#c95838',culture:'#5456a3',shop:'#89538b',coffee:'#ad5a27'}
  const clusters=[]
@@ -223,33 +221,71 @@ function showMap(id=null,gid=null,town=null){
  selected=id;stack=[];go('map',null,true)
  if(gid!==null)map.fitBounds(plotted.map(p=>[p.lat,p.lng]),{paddingTopLeft:[32,170],paddingBottomRight:[50,191],maxZoom:16,animate:false})
 }
-const nav=active=>`<nav aria-label="Main"><div class="dock">${[['discover','compass','Explore'],['search','search','Search'],['map','map','Map'],['library','save','My Spots'],['profile','user','Profile']].map(([a,k,t])=>btn(a,I(k)+t,active===a?'on':'' )).join('')}</div>${btn('create',I('plus'),'fab','Add to Spot')}</nav>`
+const nav=active=>`<nav aria-label="Main"><div class="railLogo">${logo}</div><div class="dock">${[['discover','compass','Explore'],['search','search','Search'],['map','map','Map'],['library','save','My Spots'],['profile','user','Profile']].map(([a,k,t])=>btn(a,I(k)+t,active===a?'on':'' )).join('')}</div>${btn('create',I('plus'),'fab','Add to Spot')}</nav>`
 function scene(content,i=2,active='',mode='sky'){return `<div class="scene">${art(i,mode)}<div class="scroll">${content}</div>${active?nav(active):''}</div>`}
+function card(id){
+ const g=guide(id)
+ const location=g.trip?dateLabel(g.trip.start)+' – '+dateLabel(g.trip.end):place(g.ids[0]).city
+ const meta=[location,count(g.ids.length),g.author?who(g.author):''].filter(Boolean).map(e).join(' · ')
+ return btn('guide:'+id,`${printPhoto(guidePhoto(g),'listThumb')}<span class="grow"><b>${e(g.title)}</b><small>${meta}</small></span><span class="listPrice">${g.price===null?I('lock'):''}${money(g)}</span>${I('next')}`,'listRow')
+}
 function detail(id){
- let p=place(id),saved=s.saved.includes(id)
- const related=s.guides.map((g,i)=>g.ids.includes(id)&&(!locked(i)||g.ids[0]===id)?i:null).filter(i=>i!==null)
- return scene(`${header(p.city,round('sharePlace:'+id,'share','Share place'))}<div class="column topspace">${(p.id<data.length||s.samples?.[p.id]!=null)?printPhoto(photoKey(p),'featurePhoto'):''}<div class="tag">${I(p.kind)}${kinds[p.kind]}</div><h1>${e(p.name)}</h1>${gallery(id)}
- <div class="tile stack">${s.imported?.[p.id]?'Imported place':s.external?.[p.id]?'OpenStreetMap':s.meta?.[id]?.received?.length&&!p.author?'Shared with you':btn(p.author?'user:'+p.author:'profile',avatar(p.author)+`<span>${e(who(p.author))}’s tip</span>`,'row','View author')}${p.tip?'<p class="highlight">'+e(p.tip)+'</p>':''}</div>
- <div class="row">${saveButtons(id)}${round('pin:'+id,'pin',llOK(p.lat,p.lng)?'Show on map':'Set map location')}</div>
+ const p=place(id),saved=s.saved.includes(id),m=s.meta?.[id]||{}
+ const related=s.guides.flatMap((g,i)=>g.ids.includes(id)&&(!locked(i)||g.ids[0]===id)?[i]:[])
+ const photo=p.id<data.length||s.samples?.[p.id]!=null
+ const credit=s.imported?.[id]?'Google Maps':s.external?.[id]?'OpenStreetMap':m.received?.length&&!p.author?'Shared with you':''
+ const author=credit?`<small>${credit}</small>`:btn(p.author?'user:'+p.author:'profile',avatar(p.author)+`<span>${e(who(p.author))}’s tip</span>`,'tipAuthor','View author')
+ const star=p.author?btn('thank:'+id,I('star',!!m.star)+(m.star?' Starred':' Star tip'),'tipStar'+(m.star?' active':'')):''
+ const tip=p.tip&&(p.author||(!credit&&!m.tip))?`<p>${e(p.tip)}</p>`:''
+ const note=saved?btn('note:'+id,`${I('lock')}<span class="grow">Private note${s.notes[id]?'<small>'+e(s.notes[id])+'</small>':''}</span>${I('edit')}`,'noteRow','Edit private note'):''
+ return scene(`${header(p.city,round('sharePlace:'+id,'share','Share place'))}
+ <div class="placeBody">
+ <section class="placeSummary">
+ <div class="photoLead ${photo?'withPhoto':''}">${photo?printPhoto(photoKey(p),'featurePhoto'):''}
+ <span>${I(p.kind)}${e(kinds[p.kind])}</span>${btn('photos:'+id,I('plus')+' Photos','addPhoto','Add photos')}</div>
+ <div id="pictures" class="rail"></div>
+ <h1>${e(p.name)}</h1>
+ <div class="visitBar">${saveButtons(id)}${round('pin:'+id,'pin',llOK(p.lat,p.lng)?'Show on map':'Set map location')}</div>
+ </section>
+ <section class="placeInfo">
+ ${tip||star?`<div class="tipBox"><div class="spread">${author}${star}</div>${tip}</div>`:credit?'<small>'+credit+'</small>':''}
  ${spotControls(p)}
- <a class="primary glass" target="_blank" rel="noopener" href="${e(directions(p))}">${I('go')} Open directions</a>
- ${saved?`<div class="tile"><div class="spread"><span class="eyebrow">${I('lock')} Private note</span>${btn('note:'+id,I('edit'),'ghost','Edit note')}</div><p>${e(s.notes[id]||'Add a reminder just for you.')}</p></div>`:''}
- ${related.length?group('In these collections')+related.map(card).join(''):''}</div>`,tone(p.kind),'','cover')
+ <a class="directions" target="_blank" rel="noopener" href="${e(directions(p))}">${I('go')} Open directions</a>
+ ${note}
+ ${related.length?group('In these lists')+related.map(card).join(''):''}
+ </section></div>`,tone(p.kind),'','cover')
 }
 function guideItem(g,id){
- const tip=g.tips?.[id]
- return (g.route?routeStop(g,id):item(id))+(g.author===0?btn('guideTip:'+s.guides.indexOf(g)+':'+id,I('edit')+(tip?'Edit guide tip':'Add a guide tip'),'ghost small'):'')+(tip&&!g.route?'<div class="guide-tip">'+e(tip)+'</div>':'')
+ const p=place(id),index=s.guides.indexOf(g),mine=!g.author
+ const note=g.tips?.[id]??(mine?s.meta?.[id]?.tip:'')
+ const meta=[g.route?.times[id],kinds[p.kind],p.city].filter(Boolean).join(' · ')
+ const edit=round('guideTip:'+index+':'+id,'edit',(note?'Edit':'Add')+' tip for '+p.name)
+ const save=round('save:'+id,s.saved.includes(id)?'check':'save',(s.saved.includes(id)?'Saved · ':'Save ')+p.name)
+ return `<article class="listEntry" data-part="stop-${id}">${btn('detail:'+id,thumb(p)+'<span class="grow"><b>'+e(p.name)+'</b><small>'+e(meta)+'</small></span>','item')}${mine?edit:save}${note?'<p>'+e(note)+'</p>':''}</article>`
+}
+function filterCollection(q){
+ const g=guide(page[1])
+ const ids=g.ids.filter(i=>match(place(i),q)||g.tips?.[i]?.toLowerCase().includes(q.toLowerCase()))
+ reconcile($('#withinItems'),htmlPart(ids.map(i=>guideItem(g,i)).join('')||'<p class="topspace">No matching places</p>'))
 }
 function guidePage(id){
- if(guide(id).trip)return tripPage(id)
- let g=guide(id),pay=locked(id),mine=g.author===0
- return scene(`${header(mine?'Your list':'Guide',round('shareGuide:'+id,'share','Share guide'))}<div class="column topspace"><div class="row"><span class="tag">${count(g.ids.length)}</span><span class="tag">${money(g)}</span></div>${tripBanner(g)}
- <p>${e(g.desc)}</p>${g.route?'<div class="tag">'+e(g.route.duration)+'</div>':''}${btn(mine?'profile':'user:'+g.author,avatar(g.author)+`By ${e(who(g.author))} ${I('next')}`,'row','View curator')}
- ${pay?`<div class="tile stack"><span class="eyebrow">${I('spark')} Free sample</span><h3>${e(place(g.ids[0]).name)}</h3><p>${e(g.tips?.[g.ids[0]]||place(g.ids[0]).tip)}</p></div>${btn('unlock:'+id,I('lock')+' Unlock guide · '+money(g),'primary')}<p class="mini">Includes all ${g.ids.length} places, tips and map access. Simulated purchase.</p>`:
- `<div class="row">${btn('guideMap:'+id,I('map')+' View on map','primary grow')}${mine?round('editGuide:'+id,'edit','Edit list'):btn('bookmark:'+id,I('save',s.bookmarks.includes(id)),'round','Save guide')}</div>
- ${mine?btn('publish:'+id,g.price===null?'Publish as a guide':'Manage publication','primary glass'):''}
- <div class="listSearch">${field('within','Search this collection')}</div><div id="withinItems">${g.ids.map(p=>guideItem(g,p)).join('')}</div>`}</div>`,g.art,'','cover')
+ const g=guide(id)
+ if(g.trip)return tripPage(id)
+ const pay=locked(id),mine=g.author===0
+ const manage=mine?btn('editGuide:'+id,I('edit')+' Edit','pill','Edit list'):btn('bookmark:'+id,I('save',s.bookmarks.includes(id))+(s.bookmarks.includes(id)?' Saved':' Save'),'pill','Save guide')
+ return scene(`${header(mine?'Your list':'List',round('shareGuide:'+id,'share','Share list'))}
+ <div class="collectionBody"><section class="listOverview">
+ <div class="listIntro">${printPhoto(guidePhoto(g),'listThumb')}<div class="grow"><h1>${e(g.title)}</h1>
+ <small>${[count(g.ids.length),money(g),g.route?.duration].filter(Boolean).map(e).join(' · ')}</small>
+ ${mine?'':btn('user:'+g.author,avatar(g.author)+e(who(g.author))+I('next'),'tipAuthor','View curator')}</div></div>
+ ${g.desc?'<p class="listDescription">'+e(g.desc)+'</p>':''}
+ ${pay?'':`<div class="listActions">${btn('guideMap:'+id,I('map')+' Map','white','View on map')}${manage}${mine?btn('publish:'+id,g.price===null?'Publish':'Manage','pill'):''}</div>`}
+ </section>
+ ${pay?`<section class="sampleBox"><small>Free sample</small><h3>${e(place(g.ids[0]).name)}</h3><p>${e(g.tips?.[g.ids[0]]||place(g.ids[0]).tip)}</p>${btn('unlock:'+id,I('lock')+' Unlock guide · '+money(g),'primary')}<p class="mini">Includes all ${g.ids.length} places, tips and map access. Simulated purchase.</p></section>`:
+ `<section class="listContents"><div class="listSearch">${field('within','Search this list',screenState.get('guide:'+id)?.within||'')}</div><div id="withinItems">${g.ids.map(p=>guideItem(g,p)).join('')}</div></section>`}
+ </div>`,g.art,'','cover')
 }
+
 function profile(i=0){
  const lists=s.guides.flatMap((g,id)=>g.author===i&&!g.trip?[id]:[])
  const bio=i?people[i][2]:s.bio
@@ -288,26 +324,10 @@ function results(q){
  const p=all().filter(p=>match(p,q)).sort((a,b)=>Number(b.city===city)-Number(a.city===city))
  const gs=s.guides.map((g,i)=>[g,i]).filter(([g])=>[g.title,g.desc,g.trip?.dest||place(g.ids[0])?.city].join(' ').toLowerCase().includes(q.toLowerCase()))
  const users=[1,2,3,4,5,6].filter(i=>who(i).toLowerCase().includes(q.toLowerCase().replace(/^@/,'')))
- return webLookup(q)+((p.length?group('Places')+p.slice(0,q?35:4).map(p=>item(p.id)).join(''):'')+(gs.length?group('Guides & collections')+`<div class="stack">${gs.slice(0,q?12:2).map(([,id])=>card(id)).join('')}</div>`:'')+(users.length?group('People')+users.map(person).join(''):'')||`<p class="topspace">No matches yet.</p>${btn('add','Add a place','white topspace')}`)
+ return webLookup(q)+((p.length?group('Places')+p.slice(0,q?35:4).map(p=>item(p.id)).join(''):'')+(gs.length?group('Lists')+`<div class="stack">${gs.slice(0,q?12:2).map(([,id])=>card(id)).join('')}</div>`:'')+(users.length?group('People')+users.map(person).join(''):'')||`<p class="topspace">No matches yet.</p>${btn('add','Add a place','white topspace')}`)
 }
-function search(){return scene(`${header('Search')}<div class="topspace listSearch">${field('query','Places, people, guides or tips',searchText)}</div><div id="results">${results(searchText)}</div>`,2,'search')}
-function redraw(keep=false){
- const y=keep?($('.scroll')?.scrollTop||0):0
- let [k,id]=page
- if(k==='auth'||k==='taste'||k==='starter')return renderEntry(k,id,y)
- if(k==='map'&&$('#entry')&&map){
-  $('#entry').remove();lockEntryMap(false);setupEdition(k)
-  drawPins();map.fire('labelchange');return
- }
- if(map){map.remove();map=null}
- const render={followingPicks:()=>scene(header('Following',btn('following','People','pill'))+recommendations(-1)),guest:guestPage,market:discover,map:mapHTML,guide:guidePage,detail,discover:personalExplore,library,profile:()=>profile(),user:profile,search}
- view.innerHTML=render[k](id);if(['detail','guide','user','profile','search'].includes(k))$('.scene').classList.add('read')
- setupEdition(k);if(k==='map'){setupMap();map.on('moveend',updateRibbon)};bindScroll();if(k==='detail')loadPhotos(id);if(k==='library')bindLibrary()
- if(k==='search')$('#query').focus()
- if($('.scroll'))$('.scroll').scrollTop=y
-}
+function search(){return scene(`${header('Search')}<div class="topspace listSearch">${field('query','Places, people, lists or tips',searchText)}</div><div id="results">${results(searchText)}</div>`,2,'search')}
 function go(k,id=null,replace=false){closeSheet();if(['profile','library','discover'].includes(k)){stack=[];replace=true}$('#notice').textContent='';if(!replace&&page)stack.push([...page,$('.scroll')?.scrollTop||0]);page=[k,id];redraw()}
-function back(){closeSheet();const [k,i,y]=stack.pop()||['map',null,0];go(k,i,true);if($('.scroll'))$('.scroll').scrollTop=y}
 function update(){persist();closeSheet();if(map)drawPins();else redraw(true)}
 function savePlace(id){
  if(!s.saved.includes(id)){s.saved.unshift(id);metadata(id).status='want';persist();if(map)drawPins();else redraw(true)}
@@ -318,7 +338,7 @@ function savePlace(id){
 function note(id){sheet('Private note',`<div class="stack"><p>${e(place(id).name)}</p><div class="field"><textarea id="note" aria-label="Private note" placeholder="What should you remember?" maxlength="300">${e(s.notes[id])}</textarea></div>${btn('noteDone:'+id,'Save note','primary')}</div>`)}
 function tipForm(id,pid){
  let g=guide(id)
- sheet('Your guide tip', '<div class="stack"><h3>'+e(place(pid).name)+'</h3><div class="field"><textarea id="ownTip" aria-label="Tip for readers" maxlength="1600" placeholder="When should they go? What should they ask for? What would you skip?">'+e(g.tips?.[pid])+'</textarea></div><p class="mini">Only for this collection. Your private notes stay separate.</p>'+btn('tipDone:'+id+':'+pid,'Save guide tip','primary')+'</div>')
+ sheet('Your guide tip', '<div class="stack"><h3>'+e(place(pid).name)+'</h3><div class="field"><textarea id="ownTip" aria-label="Tip for readers" maxlength="1600" placeholder="When should they go? What should they ask for? What would you skip?">'+e(g.tips?.[pid]??s.meta?.[pid]?.tip)+'</textarea></div><p class="mini">Only for this collection. Your private notes stay separate.</p>'+btn('tipDone:'+id+':'+pid,'Save guide tip','primary')+'</div>')
 }
 function guideForm(id=null,pid=null){
  editId=id
@@ -327,7 +347,7 @@ function guideForm(id=null,pid=null){
  ${field('gtitle','List name',draft.title,'layers')}<div class="field"><textarea aria-label="Guide description" id="gdesc" placeholder="What makes these places special?" maxlength="1200">${e(draft.desc)}</textarea></div>
  ${coverPicker()}
  <div class="spread"><span id="picked">${count(draft.ids.length)} selected</span>${btn('selectAll','Select saved','ghost')}</div>
- <div style="max-height:27dvh;overflow:auto" id="chooser">${choices()}</div>
+ <div style="max-height:27dvh;overflow:auto" class="listChooser" id="chooser">${choices()}</div>
  <p class="mini">${draft.price===null?'Private until you choose to share or publish.':'Edits will update your published demo guide.'} Private notes are excluded.</p>
  ${btn('guideDone',id===null?'Create list':'Save changes','primary')}</div>`)
 }
@@ -444,10 +464,10 @@ function act(action,el){
  case 'filters':return sheet('Show on map',`<div class="choices">${['All','Saved','Friends',...(s.interests.length?['For you']:[])].map(k=>btn('filter:'+k,k==='Friends'?'Following':k,'pill '+(filter===k?'on':''))).join('')}</div>${group('Category')}<div class="choices">${[['','All kinds'],...Object.entries(kinds).filter(([k])=>k!=='pin'||s.imported)].map(([k,v])=>btn('mapKind:'+k,(k?badge(k):'')+v,'pill '+(k===mapKind?'on':''))).join('')}</div>${btn('resetfilters','Reset filters','ghost topspace')}`)
  case 'mapKind':showOnly=null;guideMap=null;mapKind=t;closeSheet();return select(null)
  case 'endGuide':case 'resetfilters':showOnly=null;filter='All';mapKind='';guideMap=null;closeSheet();return select(null)
- case 'search':if(page[0]==='search')return $('#query').focus();searchText='';return go('search')
+ case 'search':if(page[0]==='search')return $('#query').focus();return go('search')
  case 'detail':case 'user':case 'guide':return go(a,id)
  case 'profile':return go('profile')
- case 'library':return openLibrary()
+ case 'library':if(page[0]!=='library')go('library');return
  case 'myPlaces':return openLibrary()
  case 'followingPicks':return go('followingPicks')
  case 'following':resetLibrary();pane='Following';return go('library')
@@ -503,7 +523,7 @@ function act(action,el){
  case 'editProfile':portrait=s.portrait||'';profileName=s.name;return sheet('Your profile',`<div class="stack">${portraitButton()}${field('name','Name',s.name,'user')}<div class="field"><textarea id="bio" aria-label="Bio" maxlength="160">${e(s.bio)}</textarea></div>${btn('profileDone','Save changes','primary')}</div>`)
  case 'profileDone':if(!portrait)return choosePortrait();s.portrait=portrait;s.name=$('#name').value.trim().slice(0,32)||s.name;s.bio=$('#bio').value;return update()
  case 'reset':return sheet('Reset prototype?',`<p>This clears your local demo changes, including your own collections.</p>${btn('resetConfirmed','Reset and replay','primary')}`)
- case 'resetConfirmed':photoOp('clear').catch(()=>{});s=newMember();samplePlaces();seedPartners();fillRoutes();profileName=portrait=phone=demo='';pendingPicks=null;verified=false;switchCity(s.city);stack=[];return requireProfile()
+ case 'resetConfirmed':resetScreens();photoOp('clear').catch(()=>{});s=newMember();samplePlaces();seedPartners();fillRoutes();profileName=portrait=phone=demo='';pendingPicks=null;verified=false;switchCity(s.city);stack=[];return requireProfile()
  case 'credits':return credits()
  case 'create':return createMenu()
  case 'import':return importSheet()
@@ -522,13 +542,13 @@ function act(action,el){
  default:return libraryAction(a,id,el)
  }
  $('#picked').textContent=count(draft.ids.length)+' selected'
- $('#chooser').innerHTML=choices()
+ reconcile($('#chooser'),htmlPart(choices()))
 }
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(el){ev.preventDefault();act(el.dataset.a,el)}})
 document.addEventListener('input',ev=>{
  const el=ev.target
- if(el.id==='query'){$('#results').innerHTML=results(el.value);searchText=el.value}
- if(el.id==='within')$('#withinItems').innerHTML=guide(page[1]).ids.filter(i=>match(place(i),el.value)||guide(page[1]).tips?.[i]?.toLowerCase().includes(el.value.toLowerCase())).map(i=>guideItem(guide(page[1]),i)).join('')||'<p>No matching places</p>'
+ if(el.id==='query'){searchText=el.value;reconcile($('#results'),htmlPart(results(searchText)));$('#outside')?.replaceChildren()}
+ if(el.id==='within')filterCollection(el.value)
  if(el.id==='savedSearch')$('#savedItems').innerHTML=savedItems(el.value)
 })
 document.addEventListener('keydown',ev=>{

@@ -1,0 +1,205 @@
+/* One quiet, stable surface. Motion belongs to the content and the active control. */
+#phone .scene{animation:none}
+#phone .dock button{transition:color .15s,background-color .15s}
+#phone .railLogo,#phone .scene nav.desktopOnly{display:none}
+#phone .scroll:has(>.bar):not(:has(+nav:not(.desktopOnly))){padding-bottom:calc(var(--bottom) + 18px)}
+#phone .scene .scroll>.bar .round{width:41px;height:41px}
+#phone .scene .scroll>.bar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#phone .scene .scroll>.bar h1,#phone .scene .edHead h1,#phone .hero>h1,#phone .scene .guest h1{font-size:clamp(26px,7.6cqw,32px);letter-spacing:-.05em}
+#phone .scene .personRow.bar h1{font-size:23px}
+#phone .scene .edHead{margin:7px 0 12px}
+#phone .scene .group h3{font-size:18px}
+#phone :is(.scene,.sheet) .item{padding-block:8px;gap:10px}
+#phone :is(.scene,.sheet) .item .grow{min-width:0;overflow-wrap:anywhere}
+#phone :is(.scene,.sheet) .item :is(.avatar,.thumb){height:44px;width:44px}
+#phone :is(.scene,.sheet) .item h3{font-size:16px;line-height:1.2}
+#phone .item .grow small{font-size:13px;margin-top:3px}
+#phone :is(.scene,.sheet) .item button:is(.white,.pill),#phone .scene .edHead .pill{min-height:38px;font-size:13px;padding:0 13px}
+#phone .scene .listSearch .field,#phone .sheet .field:not(:has(textarea)){min-height:42px}
+#phone .sheet .bar h2{font-size:22px;letter-spacing:-.04em}
+#phone .sheet .bar .round{height:40px;width:40px}
+#phone .sheet .bar{min-height:42px;padding-block:8px}
+#phone .sheet :is(.tile,.stack>.tile){border-radius:17px;padding:12px}
+#phone .sheet .stack>.pill,#phone .sheet .stack>.primary{min-height:43px;font-size:15px}
+#phone .sheet .stack{gap:8px}
+#phone .sheet #gdesc{height:56px;min-height:52px}
+#phone .sheet .covers button{width:54px;height:54px;border-radius:14px}
+#phone .sheet:has(#chooser) #chooser{max-height:31dvh;overscroll-behavior:contain}
+#phone .sheet .listChooser .item .thumb{width:36px;height:36px}
+#phone .sheet .listChooser .item{padding-block:6px}
+#phone .sheet .listChooser .item h3{font-size:15px}
+#phone .guest{gap:10px}
+#phone .guest .tile{padding:12px}
+#phone .guest img{max-height:155px}
+#phone .guest .pill{min-height:39px}
+#phone .scene .snap{width:53cqw;height:57cqw;max-width:230px;max-height:246px}
+#phone .snap .caption{padding:65px 13px 15px}
+#phone .snap .caption b{font-size:22px;letter-spacing:-.04em;line-height:1.06}
+#phone .snap .caption small{font-size:12px}
+#phone .scene .snap .round{width:38px;height:38px;top:10px;right:10px}
+#phone .scene .libraryTools{margin-block:8px}
+#phone .scene .libraryBody>.tabs{margin-block:3px 6px}
+#phone .libraryBody .groupTools{margin-top:8px}
+#phone .libraryBody .resultCount{margin-block:2px;min-height:34px}
+#phone .libraryBody .utilities .pill{min-height:38px;padding-inline:11px}
+#phone .emptyLists{padding-block:12px;font-size:15px}
+#phone .libraryBody .utilities{margin-bottom:6px}
+
+/* Place pages */
+#phone .scene .placeBody h1,#phone .scene .listIntro h1{font-size:clamp(25px,7cqw,31px);line-height:1.08;letter-spacing:-.05em;overflow-wrap:anywhere;font-weight:500}
+#phone :is(.placeSummary,.placeInfo,.listOverview,.listContents){min-width:0}
+#phone .photoLead{position:relative;display:flex;align-items:center;justify-content:space-between;margin:3px 0 12px}
+#phone .photoLead .featurePhoto{width:100%;height:clamp(113px,min(39cqw,18dvh),165px);border-radius:18px}
+#phone .photoLead>span:not(.featurePhoto),#phone .addPhoto{display:inline-flex;align-items:center;gap:5px;border-radius:24px;padding:0 11px;background:var(--fog);font-size:13px;min-height:34px}
+#phone .photoLead svg{width:16px;height:16px}
+#phone .photoLead.withPhoto>:not(.featurePhoto){position:absolute;bottom:10px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:white;background:#14141180;border:1px solid #fff3}
+#phone .withPhoto>span:not(.featurePhoto){left:10px}
+#phone .withPhoto .addPhoto{right:10px}
+#phone .placeBody #pictures{margin:0 0 10px;padding:0}
+#phone .placeBody #pictures:empty{display:none}
+#phone .placeBody .photo img{width:96px;height:74px;border-radius:13px}
+#phone .placeBody .photo .round{width:30px;height:30px;top:3px;right:3px}
+#phone .visitBar,#phone .listActions{display:flex;align-items:center;gap:6px;margin:12px 0}
+#phone .scene .visitBar .saveState{min-height:41px;font-size:14px;padding-inline:4px}
+#phone .visitBar .round{height:41px;width:41px}
+#phone .tipBox,#phone .sampleBox{background:white;border:1px solid var(--line);border-radius:17px;padding:10px 13px 12px;margin:0 0 10px}
+#phone .tipBox p,#phone .listEntry p,#phone .placeInfo .myTip,#phone .sampleBox p,#phone .listDescription{margin:5px 0 0;font-size:15px;line-height:1.36;letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}
+#phone .tipAuthor,#phone .tipStar{display:flex;align-items:center;gap:7px;font-size:14px;min-height:34px;text-align:left;overflow-wrap:anywhere}
+#phone .tipAuthor .avatar{width:29px;height:29px;font-size:13px}
+#phone .tipStar{font-size:13px;color:var(--muted);gap:4px;flex:none}
+#phone .tipAuthor svg,#phone .tipStar svg{height:16px;width:16px}
+#phone .tipStar.active svg{color:var(--accent)}
+#phone .scene .spotTools button.pill{flex:auto;min-height:39px;padding:0 8px;gap:5px}
+#phone .placeInfo .myTip{margin:10px 0;font-size:14px}
+#phone .placeInfo .directions{display:flex;gap:6px;align-items:center;justify-content:center;text-decoration:none;background:var(--ink);color:white;min-height:43px;border-radius:25px;margin:9px 0;font-size:15px}
+#phone .placeInfo .directions svg,#phone .noteRow svg{width:17px;height:17px}
+#phone .noteRow{display:flex;width:100%;gap:9px;min-height:42px;align-items:center;text-align:left;font-size:14px;padding:9px 3px;border-bottom:1px solid var(--line)}
+#phone .noteRow small{display:block;color:var(--muted);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+#phone .placeInfo .group{margin:13px 0 2px}
+
+/* Lists are compact rows, with space for longer tips once opened. */
+#phone .listRow,#phone .listIntro{display:flex;gap:11px;align-items:center;width:100%;min-width:0;text-align:left}
+#phone .listRow{padding:9px 0;min-height:70px;border-bottom:1px solid var(--line)}
+#phone :is(.column,.stack):has(>.listRow){gap:0}
+#phone .listThumb{width:59px;height:59px;border-radius:14px}
+#phone .listRow b,#phone .listEntry b{display:block;font-size:16px;line-height:1.17;font-weight:500;letter-spacing:-.035em;overflow-wrap:anywhere}
+#phone .listRow small,#phone .listEntry small,#phone .listIntro small{display:block;font-size:13px;letter-spacing:-.02em;line-height:1.3;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+#phone .listPrice{display:inline-flex;gap:3px;align-items:center;font-size:12px;color:var(--muted)}
+#phone .listPrice svg{width:13px;height:13px}
+#phone .listRow>svg{width:15px;height:15px}
+#phone .listIntro{margin-top:4px;gap:14px}
+#phone .listIntro .listThumb{width:88px;height:88px;border-radius:18px}
+#phone .listIntro .tipAuthor{font-size:13px;margin:4px 0 -3px}
+#phone .listIntro .avatar{width:24px;height:24px;font-size:12px}
+#phone .listDescription{margin-top:10px;color:var(--muted);font-size:14px}
+#phone .scene .listActions button:is(.white,.pill){flex:1;min-height:39px;font-size:14px;padding:0 9px;gap:5px}
+#phone .listActions svg{width:16px;height:16px}
+#phone .listActions{margin:11px 0 5px}
+#phone .listContents .listSearch{padding:6px 0;top:50px;border-radius:0}
+#phone .listEntry{display:grid;grid-template-columns:1fr auto;align-items:center;padding:9px 0;column-gap:9px;border-bottom:1px solid var(--line)}
+#phone .listEntry .item{border:none;min-width:0;padding:0}
+#phone .listEntry .round{height:38px;width:38px}
+#phone .listEntry .round svg{height:17px;width:17px}
+#phone .listEntry p{grid-column:1/-1;font-size:14px;margin:6px 0 3px;color:var(--muted)}
+#phone .sampleBox{margin-top:14px;padding:15px}
+#phone .sampleBox h3{margin-top:6px}
+#phone .sampleBox .primary{margin-top:12px;width:100%}
+#phone .sampleBox .mini{font-size:13px;color:var(--muted)}
+#phone .scene .banner{height:136px;padding:13px}
+#phone .scene .banner h2{font-size:23px}
+@container(max-width:355px){
+ #phone .scene .spotTools button.pill,#phone .libraryBody .utilities .pill{font-size:12px;padding:0 7px}
+ #phone .listRow{gap:6px}
+ #phone .listThumb{width:48px;height:48px}
+}
+@media(prefers-reduced-motion:reduce){#phone .dock button{transition:none}}
+
+
+/* ?frame keeps the handset visible even inside a narrow browser preview. */
+body.framed{background:radial-gradient(ellipse at 2% 12%,#d1e2e4,transparent 58%),radial-gradient(ellipse at 95% 90%,#ffdec6,transparent 55%),#f7f6f1}
+body.framed #phone{width:402px;height:874px;border-radius:56px;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale));--top:61px;--bottom:29px;box-shadow:0 0 0 7px #08080b,0 0 0 8px #878789,0 0 0 10px #353438,0 0 0 11px #99999c,0 25px 55px #251d1538}
+body.framed #hardware{position:absolute;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 50px;height:53px;pointer-events:none}
+body.framed #hardware i{position:absolute;top:11px;width:108px;height:32px;background:#050505;left:50%;transform:translateX(-50%);border-radius:24px}
+body.framed #hardware i:after{content:'';position:absolute;right:9px;top:10px;width:11px;height:11px;background:radial-gradient(#152035,#06060a 54%,#222);border-radius:50%}
+body.framed #phone:after{content:'';position:absolute;bottom:7px;left:50%;translate:-50% 0;width:125px;height:5px;border-radius:6px;pointer-events:none;z-index:44;background:#fff;mix-blend-mode:difference;transform:none}
+body.framed:before{content:'';position:fixed;top:50%;left:50%;width:4px;height:65px;transform-origin:0 0;transform:scale(var(--scale)) translate(-215px,-178px);background:#666;border-radius:3px;box-shadow:0 78px #666,426px 32px #666,426px 75px #666}
+body.framed #phone .credit{bottom:17px}
+body.framed #layers{clip-path:inset(0 round 56px)}
+
+/* Keep the web app in its desktop shell, including map, lists and detail. */
+@media(min-width:850px){
+ body.web #phone[data-screen]{position:fixed;inset:0;transform:none;width:100vw;height:100dvh;border-radius:0;box-shadow:none;--side:clamp(24px,4vw,70px);--top:23px;--bottom:18px;--rail:clamp(158px,15vw,218px)}
+ body.web #phone #hardware,body.web #phone:after,body.web #phone .deskHead>.brand{display:none}
+ body.web #phone #layers{justify-content:center;align-items:center;--side:24px;clip-path:none;border-radius:0}
+ body.web #phone .sheet{width:min(490px,90vw);border-radius:26px;padding-bottom:24px}
+ body.web #phone #view>.scene:has(>nav):not(.lockedMap){left:var(--rail);overflow:visible}
+ body.web #phone #view>.scene:not(.lockedMap)>nav{display:flex;position:absolute;flex-direction:column;align-items:stretch;justify-content:flex-start;left:calc(-1 * var(--rail));width:var(--rail);inset-block:0;transform:none;background:var(--paper);border-right:1px solid var(--line);padding:30px 16px;gap:12px}
+ body.web #phone #view>.scene>nav:before{display:none}
+ body.web #phone #view>.scene>nav .railLogo{display:block;margin:0 10px 24px}
+ body.web #phone #view>.scene>nav .dock{display:flex;flex-direction:column;justify-content:start;flex:none;gap:5px;backdrop-filter:none;box-shadow:none;border:none;background:none;padding:0}
+ body.web #phone #view>.scene>nav .dock button{flex:none;flex-direction:row;align-items:center;justify-content:flex-start;color:var(--ink);gap:10px;padding:0 13px;font-size:15px;height:43px;max-width:none;width:100%;border-radius:15px}
+ body.web #phone #view>.scene>nav .dock button:hover{background:var(--fog)}
+ body.web #phone #view>.scene>nav .dock button.on{background:var(--ink);color:white}
+ body.web #phone #view>.scene>nav .fab{width:100%;height:43px;border-radius:15px;box-shadow:none;gap:7px;font-size:15px}
+ body.web #phone #view>.scene>nav .fab:after{content:"Add spot"}
+ body.web #phone #view>.scene>nav button svg{width:20px;height:20px}
+ body.web #phone .deskHead{padding-bottom:14px;margin-bottom:14px}
+ body.web #phone .deskPanel .deskPhoto{height:130px}
+ body.web #phone .deskPanel h2{font-size:23px}
+ body.web #phone .deskLayout{gap:4%}
+ body.web #phone .libraryBody .filters{max-width:680px}
+ body.web #phone .scene:not(.lockedMap)>.scroll{padding-bottom:38px;--side:max(32px,calc((100vw - var(--rail) - 1030px) / 2))}
+ body.web #phone:not([data-screen=library],[data-screen=detail],[data-screen=guide]) .scene:not(.entry)>.scroll{--side:max(36px,calc((100vw - var(--rail) - 680px) / 2))}
+ body.web #phone .scene .listIntro .listThumb{width:94px;height:94px}
+ body.web #phone .collectionBody,body.web #phone .placeBody{display:grid;grid-template-columns: minmax(0,40fr) minmax(0,53fr);gap:5%;align-items:start;margin-top:12px}
+ body.web #phone :is(.listOverview,.placeSummary){position:sticky;top:62px}
+ body.web #phone .placeSummary .featurePhoto{height:clamp(205px,27vw,350px)}
+ body.web #phone .listContents .listSearch{padding-top:0}
+ body.web #phone .listActions button{flex:auto}
+ body.web #phone .scene .listIntro h1{font-size:26px}
+ body.web #phone .scene .placeBody h1{font-size:32px}
+ body.web #phone .scene>.hero{--side:max(32px,calc((100vw - var(--rail) - 560px)/2));padding-bottom:30px}
+ body.web #phone .scene .snap{width:190px;height:213px}
+ body.web #phone .scene .filmstrip{margin:0;padding:0;scroll-padding:0}
+ body.web #phone .scene .profileTools{max-width:400px}
+ body.web #phone .scene .ribbon{bottom:75px}
+ body.web #phone .scene.mapWrap :is(.mapCtrl,.setup){bottom:146px}
+ body.web #phone .scene.mapWrap .peek{bottom:50px;max-width:450px}
+ body.web #phone .scene.mapWrap .mapTop{--side:24px}
+ body.web #phone .scene.mapWrap .credit{bottom:11px}
+ body.web #phone .scene.mapWrap .spotChip{max-width:240px}
+ body.web #phone #entry .entryCard{max-width:440px;margin-inline:auto}
+ body.web #phone #entry.entry{justify-content:center}
+ body.web #phone #entry>.scroll{width:500px;max-width:100%;margin-inline:auto}
+ body.web #phone #entry .tasteCard{width:440px}
+ body.web #phone .scene .bar>.brand{display:none}
+ body.web #phone .scene .bar:has(>.brand){justify-content:end}
+ body.web #phone .deskHead span{font-size:29px;font-weight:500;letter-spacing:-.05em;color:var(--ink)}
+ body.web #phone .deskHead{padding-bottom:10px;margin-bottom:12px}
+ body.web #phone[data-screen=library] .scroll>.bar{position:static;float:right;min-height:44px;margin:0;padding:0}
+ body.web #phone[data-screen=library] .scroll>.bar h1{display:none}
+ body.web #phone[data-screen=library] .libraryBody>.tabs{top:calc(-1 * var(--top));margin:0 0 15px}
+ body.web #phone[data-screen=library] .deskLayout{clear:both}
+ body.web #phone[data-screen=library] .libraryTools{margin:0}
+ body.web #phone .deskPanel{top:64px}
+ body.web #phone[data-screen=library] .libraryBody .filters{display:grid;grid-template-columns:repeat(4,1fr)}
+ body.web #phone[data-screen=library] .libraryBody .filters select{max-width:none;width:100%}
+ body.web #phone[data-screen=library] .libMain .groupTools{float:right;gap:6px}
+ body.web #phone[data-screen=library] .libMain .resultCount{justify-content:start;gap:14px;min-height:47px}
+ body.web #phone[data-screen=library] .libMain #savedItems{clear:both}
+ body.web #phone[data-screen=library] .deskHead .pill{min-height:39px}
+ body.web #phone[data-screen=library] .libraryBody:not(:has(.tabs)){padding-top:48px}
+ body.web #phone[data-screen=library] .deskLayout:has(.libMain .listRow) .deskPanel .item{display:none}
+ body.web #phone[data-screen=library] .deskLayout:has(.libMain .listRow) .deskPanel h2{display:none}
+ body.web #phone #entry .interestArt{max-height:160px}
+ body.web #phone .scene .scroll{scrollbar-width:thin}
+ body.web #phone .scene .scroll::-webkit-scrollbar{display:block;width:6px}
+ body.web #phone .scene .scroll::-webkit-scrollbar-thumb{background:#19181626;border-radius:6px}
+}
+#phone .scene .hero:has([data-a^="filterGuide:"])>h1{font-size:29px;letter-spacing:-.055em}
+#phone .scene .hero:has([data-a^="filterGuide:"])>.rail{gap:6px}
+#phone .scene .hero:has([data-a^="filterGuide:"])>.rail button.pill{min-height:37px;font-size:13px;padding:0 10px}
+#phone .scene .hero .deck h2{font-size:28px;line-height:1.04}
+@media(min-width:851px){
+ body.web #phone .libraryBody .resultCount .groupTools{margin-left:14px}
+}

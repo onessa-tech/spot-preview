@@ -30,7 +30,6 @@ function spotControls(p){
  ${s.saved.includes(id)?btn('save:'+id,I('layers')+' Lists','pill'):''}
  ${btn('editSpot:'+id,I('edit')+(s.saved.includes(id)?'Edit spot':'Add tip'),'pill')}
  ${s.saved.includes(id)?btn('featureSpot:'+id,I('spark',true)+(m.spotlight?' Spotlighted':' Spotlight'),'pill'+(m.spotlight?' isLit':'')):''}
- ${p.author?btn('thank:'+id,I('star',!!m.star)+(m.star?' Starred':' Star tip'),'pill'):''}
  </div>${m.tip?'<p class="myTip">Your tip · '+e(m.tip)+'</p>':''}
  ${m.received?.map(r=>'<p class="myTip">'+e(r.from)+' · '+e(r.tip||'Shared this place')+'</p>').join('')||''}`
 }
@@ -98,13 +97,13 @@ function library(){
  const head=`<div class="bar"><h1>My Spots</h1>${btn(lib.selecting?'cancelPick':'answer',lib.selecting?'Cancel':I('share')+' Send picks','pill')}</div>`
  const tools=`<div class="libraryTools">${field('libSearch','Search places, tips or tags',lib.query)}<div class="rail filters">${controls}</div></div>`
  const list=`<div class="spread groupTools">${lightSwitch(lib.lit)}<select class="groupChoice" aria-label="Group by"><option value="">Recent</option><option value="city" ${lib.group==='city'?'selected':''}>By city</option><option value="kind" ${lib.group==='kind'?'selected':''}>By type</option></select></div><div class="spread resultCount"><span class="mini" id="matches"></span>${btn('plotLibrary',I('map')+' Map','ghost')}${btn('clearFilters','Reset filters','ghost')}</div><div id="savedItems"></div>`
- const lists=ids.map(card).join('')||'<p>Your lists will appear here.</p>'
+ const lists=ids.map(card).join('')||'<p class="emptyLists">Create a list from your saves, or import one from Google Maps.</p>'
  const main=lib.selecting||pane==='Places'?`${tools}${lib.selecting?'':'<div class="utilities">'+actions+'</div>'+(lib.report||'')}${list}`:pane==='Collections'?'<div class="utilities">'+actions+'</div><div class="column">'+lists+'</div>':pane==='Trips'?tripList():[...s.following,...[1,2,3,4].filter(i=>!s.following.includes(i))].map(person).join('')
- return scene(`<div class="deskHead">${logo}<span>Private library · This browser</span>${btn('map',I('map')+' Open app','ghost')}${actions}</div>${head}
+ return scene(`<div class="deskHead"><span>My Spots</span>${btn('map',I('map')+' Open map','ghost')}${actions}</div>${head}
  <div class="libraryBody">${lib.selecting?'':tabs(['Places','Collections','Following'],pane,'pane')}
  <div class="deskLayout"><div class="libMain">${main}</div><aside class="deskPanel">
  ${printPhoto('milan','deskPhoto')}
- <h2>Collections</h2>${ids.map(id=>btn('guide:'+id,e(guide(id).title)+'<small>'+count(guide(id).ids.length)+'</small>','item')).join('')}
+ <h2>Lists</h2>${ids.map(id=>btn('guide:'+id,e(guide(id).title)+'<small>'+count(guide(id).ids.length)+'</small>','item')).join('')||'<p class="mini">Your saved lists will appear here.</p>'}
  <div class="mini">Data stays in this browser. Export a JSON copy to move your places to another device.</div></aside></div></div>
  ${lib.selecting?'<div class="pickFoot"></div>':''}`,3,lib.selecting?'':'library')
 }
@@ -122,12 +121,13 @@ function renderRows(){
  $('[data-a=plotLibrary]').hidden=!rows.some(p=>llOK(p.lat,p.lng))
  $('[data-a=clearFilters]').hidden=!(lib.lit||lib.group||lib.importIds||lib.query||lib.city||lib.status||lib.kind||lib.list)
  $('#matches').textContent=count(rows.length)
- $('#savedItems').innerHTML=groupPlaces(rows,lib.group,p=>{
+ const resultsHTML=groupPlaces(rows,lib.group,p=>{
   const id=p.id,m=s.meta?.[id]||{},selected=selection.has(id)
   const detail=[m.tip,m.tags,s.notes[id]].find(v=>v&&lib.query&&normalize(v).includes(normalize(lib.query)))
   const sub=(highlighted(id)?'Spotlight · ':'')+(detail||[p.city,kinds[p.kind],statusText(id)].join(' · '))
-  return '<div class="savedRow">'+item(id,lib.selecting?'pickSpot':'detail',lib.selecting?I(selected?'check':'plus'):I('next'),sub)+(lib.selecting?'':round('editSpot:'+id,'edit','Edit '+p.name))+'</div>'
+  return '<div class="savedRow" data-part="place-'+id+'">'+item(id,lib.selecting?'pickSpot':'detail',lib.selecting?I(selected?'check':'plus'):I('next'),sub)+(lib.selecting?'':round('editSpot:'+id,'edit','Edit '+p.name))+'</div>'
  })||'<p>No places here yet. Try another filter or import a list.</p>'
+ reconcile($('#savedItems'),htmlPart(resultsHTML))
  if(lib.selecting){
   $$('#savedItems [data-a]').forEach(el=>el.setAttribute('aria-pressed',selection.has(Number(el.dataset.a.split(':')[1]))))
   $('.pickFoot').innerHTML=btn('preview',selection.size?'Preview '+count(selection.size):'Choose places to share','primary')
@@ -296,7 +296,7 @@ function refreshRecs(focus){
  const box=$('.recList')
  const scroller=box.closest('.scroll'),y=box.offsetTop
  const anchored=scroller.scrollTop>y-50
- box.outerHTML=recommendations(Number(box.dataset.owner))
+ reconcile(box,htmlPart(recommendations(Number(box.dataset.owner))).firstElementChild)
  if(anchored)scroller.scrollTop=Math.max(0,y-54)
  if(focus)$(focus)?.focus({preventScroll:true})
 }

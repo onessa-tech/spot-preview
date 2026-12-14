@@ -63,18 +63,16 @@ function onboarding(step){
 function renderEntry(k,id,y){
  let panel=$('#entry')
  if(!panel){
-  view.innerHTML=mapHTML()+'<section id="entry" class="scene" aria-label="Set up Spot"></section>'
-  panel=$('#entry')
-  $('.mapWrap').classList.add('lockedMap')
-  setupMap()
-  map.on('moveend',updateRibbon)
+  openMapSurface(true)
+  panel=document.createElement('section')
+  panel.id='entry';panel.setAttribute('aria-label','Set up Spot')
+  view.append(panel)
   lockEntryMap(true)
  }
  if(k==='taste'&&city!==panel.dataset.city)map.setView(cities[city],spotToken?15:14,{animate:false})
  panel.dataset.city=city
  panel.className='scene entry '+(k==='auth'?'auth':'interestPage')
  panel.innerHTML=k==='auth'?onboarding(id):k==='starter'?starterCard():tasteCard()
- setupEdition(k)
  panel.querySelectorAll('.authBody button:not(.primary)').forEach(b=>b.type='button')
  const scroll=panel.querySelector('.scroll')
  scroll.scrollTop=y

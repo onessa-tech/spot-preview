@@ -22,7 +22,7 @@ compass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M16 8l-2.5 5.5L8 16l2.5-5.5z',
 user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
 lock:'M5 10h14v11H5zM8 10V6a4 4 0 1 1 8 0v4M12 14v3',
 tune:'M3 7h8m4 0h6M3 17h3m4 0h11M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M10 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
-layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',spark:'M12 1c1 8 3 10 11 11-8 1-10 3-11 11C11 15 9 13 1 12 9 11 11 9 12 1Z',edit:'M15 5l4 4M4 20l5-1L22 6l-4-4L5 15z',link:'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-5-6l-3 3M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 5 6l3-3'
+layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',edit:'M15 5l4 4M4 20l5-1L22 6l-4-4L5 15z',link:'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-5-6l-3 3M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 5 6l3-3'
 }
 const I=(k,fill=false)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
 const btn=(a,t,c='pill',label='')=>`<button class="${c}" data-a="${e(a)}" ${label?`aria-label="${e(label)}"`:''}>${t}</button>`
@@ -146,7 +146,7 @@ const mapFilters=()=>guideMap!==null?btn('endGuide',e(guide(guideMap).title)+I('
 
 function mapHTML(){return `<div class="scene mapWrap"><div id="map"></div>
 <div class="mapTop"><div class="spread">${btn('city',spotBrand.symbol+'<span id="cityName">'+e(city)+'</span>'+I('down'),'city')}<div id="filters">${mapFilters()}</div></div></div>
-<div class="ribbon" aria-label="Places on this map"></div><div class="setup">${btn('ask',I('spark')+' Ask Spot','askPill')}${btn('askFriend',I('share'),'round liquid','Ask a friend')}</div>
+<div class="ribbon" aria-label="Places on this map"></div><div class="setup">${btn('ask',spotBrand.symbol+' Ask Spot','askPill')}${btn('askFriend',I('share'),'round liquid','Ask a friend')}</div>
 <div class="mapCtrl">${round('list','list','Places in view')}${round('locate','go','My location')}</div>
 <div id="peeks"></div>${nav('map')}${btn('credits','ⓘ','information','Map credits')}<div class="credit"><a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a></div></div>`
 }
@@ -194,10 +194,10 @@ function drawPins(ev){
    return
  }
 
- const saved=s.saved.includes(p.id),coord=[p.lat,p.lng]
- const icon=L.divIcon({className:(selected===p.id?'chosen ':'')+'marker',iconSize:[40,40],iconAnchor:[20,40],html:`<span class="pin ${saved?'saved':''}" style="--ink:${colors[p.kind]}">${badge(p.kind,p.name)}${saved?`<span class="tick">${I('check')}</span>`:''}</span>`})
+ const saved=s.saved.includes(p.id),topPick=saved&&highlighted(p.id),coord=[p.lat,p.lng]
+ const icon=L.divIcon({className:(selected===p.id?'chosen ':'')+'marker',iconSize:[40,40],iconAnchor:[20,40],html:`<span class="pin ${saved?'saved':''}" style="--ink:${colors[p.kind]}">${badge(p.kind,p.name)}${saved?`<span class="tick${topPick?' topPick':''}">${topPick?spotBrand.symbol:I('check')}</span>`:''}</span>`})
  let marker=L.marker(coord,{icon,title:p.name,zIndexOffset:selected===p.id?500:0}).addTo(layer).on('click',()=>select(p.id,true))
- marker.getElement().dataset.name=p.name;marker.getElement().setAttribute('aria-label',p.name+', '+kinds[p.kind]+(saved?', saved':''))
+ marker.getElement().dataset.name=p.name;marker.getElement().setAttribute('aria-label',p.name+', '+kinds[p.kind]+(topPick?', Spotlight':saved?', saved':''))
  })
  $('#filters').innerHTML=mapFilters()
  const p=selected!==null?place(selected):null
@@ -391,7 +391,7 @@ function dropPin(){
  layer.clearLayers();map.off('click');map.off('moveend',drawPins);$('.setup')?.remove();$('.mapCtrl').style.display='none'
 }
 function list(){
- sheet('Places in view',`<div class="stack">${guideMap!==null||showOnly!==null?'':quickKinds()}${btn('ask',I('spark')+' Ask Spot','pill askPill')}${btn('search',I('search')+' Search all spots, guides and people','pill')}<div>${mapSpots().filter(p=>map.getBounds().contains([p.lat,p.lng])).map(p=>item(p.id,'pin')).join('')+(map.suggestions||[]).map((p,i)=>btn('nearby:'+i,thumb(p)+'<div class="grow">'+e(p.name)+'<small>OpenStreetMap</small></div>'+I('pin'),'item')).join('')||btn('ask','Search this area','pill')}</div></div>`)
+ sheet('Places in view',`<div class="stack">${guideMap!==null||showOnly!==null?'':quickKinds()}${btn('ask',spotBrand.symbol+' Ask Spot','pill askPill')}${btn('search',I('search')+' Search all spots, guides and people','pill')}<div>${mapSpots().filter(p=>map.getBounds().contains([p.lat,p.lng])).map(p=>item(p.id,'pin')).join('')+(map.suggestions||[]).map((p,i)=>btn('nearby:'+i,thumb(p)+'<div class="grow">'+e(p.name)+'<small>OpenStreetMap</small></div>'+I('pin'),'item')).join('')||btn('ask','Search this area','pill')}</div></div>`)
 }
 function settings(){sheet('Preferences',`<div class="stack">${btn('mapOptions','Map style','pill')+btn('taste','Change interests','pill')}${btn('import','Import Google Maps lists','pill')}${btn('credits','Map credits','pill')}${btn('firstSuggestions','Find more places','pill')}<p class="mini">Spot design prototype. Places, tips and profiles are examples. Map browsing and nearby search use online services. Three city centres have offline map previews. Photos stay local and are excluded from shared copies. Changes stay in this browser.</p>${btn('reset','Reset demo data','ghost')}</div>`)}
 

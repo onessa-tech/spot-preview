@@ -181,7 +181,7 @@ async function previewPicks(ids,tips={}){
  sheet('Your picks',`<div class="stack"><p class="mini">Anyone with the link can see these picks and your name. Changes here apply to this send only.</p>
  ${ids.map(id=>{
   const p=place(id),m=s.meta?.[id]||{}
-  return `<article class="sharePick" data-id="${id}"><div class="spread"><h3>${e(p.name)}</h3>${round('dropPick:'+id,'close','Remove '+p.name)}</div>
+  return `<article class="sharePick" data-id="${id}"><div class="spread"><h3>${m.spotlight?spotlightBadge()+' ':''}${e(p.name)}</h3>${round('dropPick:'+id,'close','Remove '+p.name)}</div>
   <small>${e(p.city)} · ${kinds[p.kind]}</small>
   <div class="field"><textarea aria-label="Tip for ${e(p.name)}" maxlength="400" placeholder="Add a tip for your friend">${e(tips?.[id]??m.tip??(!p.author&&!s.imported?.[id]&&!s.external?.[id]?p.tip:''))}</textarea></div></article>`
  }).join('')}
@@ -207,7 +207,7 @@ function removePick(id){
 function makeLink(){
  const places=$$('.sharePick').map(article=>{
   const {name,city,kind,lat,lng}=place(+article.dataset.id)
-  return {name,city,kind,lat,lng,tip:article.querySelector('textarea').value.trim(),cover:article.querySelector('input:checked')?article.querySelector('img').src:undefined}
+  return {name,city,kind,lat,lng,spotlight:highlighted(+article.dataset.id)||undefined,tip:article.querySelector('textarea').value.trim(),cover:article.querySelector('input:checked')?article.querySelector('img').src:undefined}
  })
  const u=new URL(location.href)
  u.search='';u.hash='picks='+encodeURIComponent(JSON.stringify({from:s.name,places}))
@@ -228,7 +228,7 @@ function readGuest(){
   const places=msg.places.map(p=>{
    const name=cleanText(p.name)
    if(!name)throw Error()
-   return {name,kind:typeof p.kind==='string'&&Object.hasOwn(kinds,p.kind)?p.kind:'pin',city:cleanText(p.city,55)||'Unsorted',
+   return {name,spotlight:p.spotlight===true,kind:typeof p.kind==='string'&&Object.hasOwn(kinds,p.kind)?p.kind:'pin',city:cleanText(p.city,55)||'Unsorted',
     lat:llOK(p.lat,p.lng)?p.lat:null,lng:llOK(p.lat,p.lng)?p.lng:null,tip:cleanText(p.tip,400),
     cover:typeof p.cover==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(p.cover)?p.cover:''}
   })
@@ -239,8 +239,9 @@ function readGuest(){
 function guestPage(){
  if(!incoming)return scene(logo+'<h2>This link looks incomplete.</h2><p>Ask your friend to resend their picks.</p>'+btn('browse','Open Spot','primary'))
  return scene(`<div class="guest stack">${logo}<h1>${e(incoming.from)}’s picks</h1>
+ ${incoming.places.some(p=>p.spotlight)?'<small>'+spotlightBadge()+' Especially recommended</small>':''}
  ${incoming.places.map((p,i)=>`<article class="tile stack">
- <label class="row">${badge(p.kind,p.name)}<div class="grow"><h3>${e(p.name)}</h3><small>${e(p.city)} · ${kinds[p.kind]}</small></div><input checked type="checkbox" value="${i}"></label>
+ <label class="row">${badge(p.kind,p.name)}<div class="grow"><h3>${p.spotlight?spotlightBadge()+' ':''}${e(p.name)}</h3><small>${e(p.city)} · ${kinds[p.kind]}</small></div><input checked type="checkbox" value="${i}"></label>
  ${p.cover?'<img alt="Chosen cover" src="'+p.cover+'">':''}${p.tip?'<p>'+e(p.tip)+'</p>':''}
  <a class="pill" href="${e(directions(p))}" target="_blank" rel="noopener">${I('go')} Directions</a></article>`).join('')}
  ${btn('keepPicks','Save to My Spots','primary')}<p class="mini">Choose the places you want to keep. Your friend’s tips come with them.</p></div>`,3)

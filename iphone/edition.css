@@ -305,3 +305,9 @@ body{background:radial-gradient(ellipse at 18% 53%,#d1e2e4,transparent 58%),radi
  #phone .city:not(.searching) .duoSymbol{animation:idleTurn 6s cubic-bezier(.52,0,.18,1) 3s infinite}
  #phone .city.searching .duoSymbol{animation-delay:160ms}
 }
+
+#phone :is(.askPill,#askForm,.spotTools) .duoSymbol{width:17px;height:17px;flex:none;stroke:none}
+#phone #askForm .duoSymbol,#phone .spotTools .pill:not(.isLit) .duoSymbol{color:var(--accent)}
+#phone .mapWrap .pin .tick.topPick{width:20px;height:20px;bottom:-4px;right:-4px;color:white}
+#phone .mapWrap .pin .topPick .duoSymbol{width:14px;height:14px;stroke:none}
+#phone .lit{vertical-align:middle}

@@ -29,7 +29,7 @@ function spotControls(p){
  return `<div class="spotTools">
  ${s.saved.includes(id)?btn('save:'+id,I('layers')+' Lists','pill'):''}
  ${btn('editSpot:'+id,I('edit')+(s.saved.includes(id)?'Edit spot':'Add tip'),'pill')}
- ${s.saved.includes(id)?btn('featureSpot:'+id,I('spark',true)+(m.spotlight?' Spotlighted':' Spotlight'),'pill'+(m.spotlight?' isLit':'')):''}
+ ${s.saved.includes(id)?btn('featureSpot:'+id,spotBrand.symbol+(m.spotlight?' Spotlighted':' Spotlight'),'pill'+(m.spotlight?' isLit':'')):''}
  </div>${m.tip?'<p class="myTip">Your tip · '+e(m.tip)+'</p>':''}
  ${m.received?.map(r=>'<p class="myTip">'+e(r.from)+' · '+e(r.tip||'Shared this place')+'</p>').join('')||''}`
 }
@@ -124,8 +124,8 @@ function renderRows(){
  const resultsHTML=groupPlaces(rows,lib.group,p=>{
   const id=p.id,m=s.meta?.[id]||{},selected=selection.has(id)
   const detail=[m.tip,m.tags,s.notes[id]].find(v=>v&&lib.query&&normalize(v).includes(normalize(lib.query)))
-  const sub=(highlighted(id)?'Spotlight · ':'')+(detail||[p.city,kinds[p.kind],statusText(id)].join(' · '))
-  return '<div class="savedRow" data-part="place-'+id+'">'+item(id,lib.selecting?'pickSpot':'detail',lib.selecting?I(selected?'check':'plus'):I('next'),sub)+(lib.selecting?'':round('editSpot:'+id,'edit','Edit '+p.name))+'</div>'
+  const sub=detail||[p.city,kinds[p.kind],statusText(id)].join(' · ')
+  return '<div class="savedRow" data-part="place-'+id+'">'+item(id,lib.selecting?'pickSpot':'detail',(highlighted(id)?spotlightBadge():'')+(lib.selecting?I(selected?'check':'plus'):I('next')),sub)+(lib.selecting?'':round('editSpot:'+id,'edit','Edit '+p.name))+'</div>'
  })||'<p>No places here yet. Try another filter or import a list.</p>'
  reconcile($('#savedItems'),htmlPart(resultsHTML))
  if(lib.selecting){
@@ -142,7 +142,7 @@ function libraryAction(a,id,el){
   const m=metadata(id)
   m.spotlight=!m.spotlight
   update()
-  return toast(m.spotlight?'Added to My Spotlight':'Removed from Spotlight')
+  return toast(m.spotlight?'Added to Spotlight · One of my top picks':'Removed from Spotlight')
  }
  case 'lookup':return lookup()
  case 'onlineSpot':return go('detail',record(onlineResults[id]))
@@ -241,13 +241,13 @@ function offerImport(){
 const sampleHighlights=new Set(['LùBar','Onibus Coffee','Tower Records','Luini','Ditta Artigianale',
  'Villa Necchi Campiglio','Pinacoteca di Brera','Giardino delle Rose','Bar Basso','Bar Termini','Cala Paura','Cantine Isola'])
 const highlighted=id=>s.meta?.[id]?.spotlight===true
-const spotlightBadge=()=>`<span class="lit" role="img" aria-label="Spotlight">${I('spark',true)}</span>`
-const spotlightChoice=checked=>`<label class="setLight"><input type="checkbox" id="spotlightChoice" ${checked?'checked':''}>${spotlightBadge()}<span>Spotlight on my profile<small>Show as one of my best picks</small></span></label>`
+const spotlightBadge=()=>`<span class="lit" role="img" aria-label="Spotlight">${spotBrand.symbol}</span>`
+const spotlightChoice=checked=>`<label class="setLight"><input type="checkbox" id="spotlightChoice" ${checked?'checked':''}>${spotlightBadge()}<span>Spotlight on my profile<small>A place I especially recommend</small></span></label>`
 const groupField=()=>s.groupPicks==='kind'?'kind':'city'
 function grouping(){
  return `<select class="groupChoice" aria-label="Group by"><option value="city">By city</option><option value="kind" ${groupField()==='kind'?'selected':''}>By type</option></select>`
 }
-const lightSwitch=active=>`<button class="lightSwitch" aria-pressed="${!!active}" data-a="onlyLights">${I('spark',true)} Spotlight</button>`
+const lightSwitch=active=>`<button class="lightSwitch" aria-pressed="${!!active}" data-a="onlyLights">${spotBrand.symbol} Spotlight</button>`
 function groupPlaces(rows,groupBy,render){
  if(!groupBy)return rows.map(render).join('')
  const groups=new Map()

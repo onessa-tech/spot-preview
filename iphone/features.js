@@ -99,10 +99,10 @@ const topics=[
 ]
 function ask(term='',run=false){
  askTerm=term
- sheet('Ask Spot',`<div class="stack"><form id="askForm" class="field">${I('spark')}<input aria-label="Ask Spot" placeholder="What are you looking for?" id="askText" value="${e(term)}" maxlength="160" autocomplete="off"><button type="submit" class="sendAsk" aria-label="Find places">${I('arrow')}</button></form>
+ sheet('Ask Spot',`<div class="stack"><form id="askForm" class="field">${spotBrand.symbol}<input aria-label="Ask Spot" placeholder="What are you looking for?" id="askText" value="${e(term)}" maxlength="160" autocomplete="off"><button type="submit" class="sendAsk" aria-label="Find places">${I('arrow')}</button></form>
  <div class="spread"><small>${I('pin')} ${e(viewName())}</small>${btn('city','Change area','ghost')}</div>
  <div id="askAnswers" class="stack">${['Find me record shops','Aperitivo spots','Coffee nearby'].map(q=>btn('suggest:'+q,q+I('arrow'),'suggest')).join('')}
- ${btn('pickOne',I('spark')+' Find me a spot','primary')}${services.ai?btn('aiChoice','AI pick · Share interests and sample venues with OpenAI','pill aiButton'):''}${btn('taste','Personalise my picks','ghost')}
+ ${btn('pickOne',spotBrand.symbol+' Find me a spot','primary')}${services.ai?btn('aiChoice','AI pick · Share interests and sample venues with OpenAI','pill aiButton'):''}${btn('taste','Personalise my picks','ghost')}
  <p class="mini">Matches your interests, saved tips and nearby categories. Live searches send a search term and approximate map centre to OpenStreetMap services.</p></div></div>`)
  $('#askForm').onsubmit=ev=>{ev.preventDefault();findPlaces($('#askText').value)}
  if(run)findPlaces(term)
